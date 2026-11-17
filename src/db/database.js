@@ -145,3 +145,9 @@ export function seferleriAra(db, neredenIlId, nereyeIlId, tarih) {
     tarih
   );
 }
+
+// Seferde daha önce satılmış (dolu) koltuk kodları, ör. ['3A', '12C']
+export async function doluKoltuklariGetir(db, seferId) {
+  const satirlar = await db.getAllAsync('SELECT koltuk FROM rezervasyonlar WHERE sefer_id = ?', seferId);
+  return satirlar.map((satir) => satir.koltuk);
+}
