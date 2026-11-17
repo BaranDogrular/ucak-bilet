@@ -1,16 +1,61 @@
-import { Button, StyleSheet, Text, View } from 'react-native';
+import { Formik } from 'formik';
+import * as Yup from 'yup';
+import { Button, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
-// Boş ekran (2. adım). İçerik ilgili adımda eklenecek.
+const dogrulama = Yup.object({
+  ad: Yup.string().trim().required('Ad zorunludur'),
+  soyad: Yup.string().trim().required('Soyad zorunludur'),
+  tc: Yup.string()
+    .matches(/^\d{11}$/, 'TC kimlik no 11 haneli olmalıdır')
+    .required('TC kimlik no zorunludur'),
+  telefon: Yup.string()
+    .matches(/^0?5\d{9}$/, 'Geçerli bir telefon girin (5XX XXX XX XX)')
+    .required('Telefon zorunludur'),
+  email: Yup.string().email('Geçerli bir e-posta girin').required('E-posta zorunludur'),
+});
+
+const alanlar = [
+  { ad: 'ad', etiket: 'Ad' },
+  { ad: 'soyad', etiket: 'Soyad' },
+  { ad: 'tc', etiket: 'TC Kimlik No', klavye: 'number-pad', maxLength: 11 },
+  { ad: 'telefon', etiket: 'Telefon', klavye: 'phone-pad', maxLength: 11 },
+  { ad: 'email', etiket: 'E-posta', klavye: 'email-address' },
+];
+
 export default function YolcuBilgileriScreen({ navigation }) {
   return (
-    <View style={styles.container}>
-      <Text style={styles.baslik}>Yolcu Bilgileri</Text>
-      <Button title="Satın Al" onPress={() => navigation.navigate('Bilet')} />
-    </View>
+    <Formik
+      initialValues={{ ad: '', soyad: '', tc: '', telefon: '', email: '' }}
+      validationSchema={dogrulama}
+      onSubmit={(yolcu) => navigation.navigate('Bilet', { yolcu })}
+    >
+      {({ values, errors, touched, handleChange, handleBlur, handleSubmit }) => (
+        <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+          {alanlar.map((alan) => (
+            <View key={alan.ad}>
+              <Text style={styles.etiket}>{alan.etiket}</Text>
+              <TextInput
+                style={styles.girdi}
+                value={values[alan.ad]}
+                onChangeText={handleChange(alan.ad)}
+                onBlur={handleBlur(alan.ad)}
+                keyboardType={alan.klavye || 'default'}
+                maxLength={alan.maxLength}
+                autoCapitalize={alan.ad === 'email' ? 'none' : 'words'}
+              />
+              {touched[alan.ad] && errors[alan.ad] && <Text style={styles.hata}>{errors[alan.ad]}</Text>}
+            </View>
+          ))}
+          <Button title="Satın Al" onPress={handleSubmit} />
+        </ScrollView>
+      )}
+    </Formik>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 },
-  baslik: { fontSize: 20, fontWeight: 'bold' },
+  container: { padding: 16, gap: 12 },
+  etiket: { fontWeight: 'bold', marginBottom: 4 },
+  girdi: { borderWidth: 1, borderColor: '#ccc', borderRadius: 6, padding: 10, fontSize: 16 },
+  hata: { color: 'red', marginTop: 4 },
 });
