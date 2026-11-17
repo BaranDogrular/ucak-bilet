@@ -65,7 +65,7 @@ src/
 ## Plan
 
 1. Veritabanı: tablolar + örnek veriler (test için geçici App.js ekranı) ✅
-2. Navigasyon: App.js içinde Stack + boş ekranlar
+2. Navigasyon: App.js içinde Stack + boş ekranlar ✅
 3. Arama: Picker (nereden/nereye) + DateTimePicker (tarih)
 4. Sonuçlar: sefer listesi (firma, saat, fiyat)
 5. Koltuk Seçimi: SVG koltuk haritası + koltuktan görünüm önizlemesi, dolu koltuklar seçilemez
