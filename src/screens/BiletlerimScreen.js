@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 import { rezervasyonlariGetir } from '../db/database';
+import { ortak, renkler, yazi } from '../theme';
 
 // Kayıtlı rezervasyonların listesi
 export default function BiletlerimScreen() {
@@ -14,43 +15,39 @@ export default function BiletlerimScreen() {
 
   return (
     <FlatList
-      style={styles.liste}
-      contentContainerStyle={styles.icerik}
+      style={ortak.ekran}
+      contentContainerStyle={ortak.icerik}
       data={biletler}
       keyExtractor={(bilet) => String(bilet.id)}
       renderItem={({ item }) => (
-        <View style={styles.kart}>
-          <View style={styles.satir}>
-            <Text style={styles.pnr}>PNR: {item.pnr}</Text>
+        <View style={[ortak.camKart, styles.kart]}>
+          <View style={ortak.satir}>
+            <Text style={styles.pnr}>{item.pnr}</Text>
             <Text style={styles.firma}>{item.firma}</Text>
           </View>
           <Text style={styles.guzergah}>
             {item.nereden} → {item.nereye}
           </Text>
-          <Text>
+          <Text style={ortak.metin}>
             {item.kalkis_tarihi}  {item.kalkis_saati} - {item.varis_saati}
           </Text>
-          <View style={styles.satir}>
-            <Text>
+          <View style={ortak.satir}>
+            <Text style={ortak.metin}>
               {item.ad} {item.soyad}
             </Text>
             <Text style={styles.koltuk}>Koltuk {item.koltuk}</Text>
           </View>
         </View>
       )}
-      ListEmptyComponent={<Text style={styles.bos}>Henüz biletiniz yok.</Text>}
+      ListEmptyComponent={<Text style={ortak.bos}>Henüz biletiniz yok.</Text>}
     />
   );
 }
 
 const styles = StyleSheet.create({
-  liste: { backgroundColor: '#f2f2f2' },
-  icerik: { padding: 12, gap: 12 },
-  kart: { backgroundColor: '#fff', borderRadius: 8, padding: 12, gap: 6, elevation: 2 },
-  satir: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  pnr: { fontSize: 16, fontWeight: 'bold' },
-  firma: { fontSize: 14, color: '#666' },
-  guzergah: { fontSize: 18 },
-  koltuk: { fontWeight: 'bold', color: '#c0392b' },
-  bos: { textAlign: 'center', marginTop: 40, fontSize: 16, color: '#666' },
+  kart: { gap: 6 },
+  pnr: { fontFamily: yazi.kod, fontSize: 15, letterSpacing: 2, color: renkler.lila },
+  firma: { ...ortak.etiket },
+  guzergah: { fontFamily: yazi.baslik, fontSize: 20, color: renkler.metin },
+  koltuk: { ...ortak.fiyat, fontSize: 14 },
 });

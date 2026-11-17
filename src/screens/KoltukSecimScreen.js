@@ -1,10 +1,22 @@
 import { useEffect, useState } from 'react';
-import { Button, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 import { doluKoltuklariGetir } from '../db/database';
 import KoltukHaritasi from '../components/KoltukHaritasi';
 import KoltukGorunumu from '../components/KoltukGorunumu';
+import Buton from '../components/Buton';
 import { useSepet } from '../context/SepetContext';
+import { ortak, renkler } from '../theme';
+
+// Lejanttaki küçük renk kutusu
+function Lejant({ dolgu, kenar, yazi }) {
+  return (
+    <View style={styles.lejantOge}>
+      <View style={[styles.kutucuk, { backgroundColor: dolgu, borderColor: kenar || dolgu }]} />
+      <Text style={ortak.etiket}>{yazi}</Text>
+    </View>
+  );
+}
 
 export default function KoltukSecimScreen({ navigation, route }) {
   const db = useSQLiteContext();
@@ -18,28 +30,28 @@ export default function KoltukSecimScreen({ navigation, route }) {
   }, []);
 
   return (
-    <View style={styles.container}>
+    <View style={ortak.ekran}>
       <ScrollView contentContainerStyle={styles.harita}>
-        <Text style={styles.sefer}>
+        <Text style={ortak.etiket}>
           {sefer.firma} · {sefer.kalkis_saati} → {sefer.varis_saati} · {sefer.fiyat} ₺
         </Text>
-        <View style={styles.aciklama}>
-          <Text>⬜ Boş</Text>
-          <Text style={{ color: '#9e9e9e' }}>■ Dolu</Text>
-          <Text style={{ color: '#2980b9' }}>■ Seçili</Text>
-          <Text style={{ color: '#e67e22' }}>□ Acil çıkış</Text>
+        <View style={styles.lejant}>
+          <Lejant dolgu="rgba(139,156,255,0.25)" kenar={renkler.lila} yazi="Boş" />
+          <Lejant dolgu="rgba(255,255,255,0.08)" yazi="Dolu" />
+          <Lejant dolgu={renkler.seftali} yazi="Seçili" />
+          <Lejant dolgu="transparent" kenar={renkler.seftali} yazi="Acil çıkış" />
         </View>
         <KoltukHaritasi doluKoltuklar={doluKoltuklar} seciliKoltuk={seciliKoltuk} onSec={setSeciliKoltuk} />
       </ScrollView>
 
-      <View style={styles.alt}>
+      <View style={ortak.altPanel}>
         {seciliKoltuk ? (
           <KoltukGorunumu koltuk={seciliKoltuk} />
         ) : (
-          <Text style={styles.ipucu}>Haritadan bir koltuk seçin.</Text>
+          <Text style={[ortak.etiket, { textAlign: 'center' }]}>Haritadan bir koltuk seçin.</Text>
         )}
-        <Button
-          title="Sepete Ekle"
+        <Buton
+          baslik={seciliKoltuk ? `Sepete Ekle · ${sefer.fiyat} ₺` : 'Sepete Ekle'}
           disabled={!seciliKoltuk}
           onPress={() => {
             sepeteEkle(sefer, seciliKoltuk);
@@ -52,10 +64,8 @@ export default function KoltukSecimScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f2f2f2' },
-  harita: { alignItems: 'center', padding: 12, gap: 8 },
-  sefer: { fontSize: 15, fontWeight: 'bold' },
-  aciklama: { flexDirection: 'row', gap: 12 },
-  alt: { backgroundColor: '#fff', padding: 12, gap: 8, elevation: 8 },
-  ipucu: { textAlign: 'center', color: '#666' },
+  harita: { alignItems: 'center', padding: 12, gap: 10 },
+  lejant: { flexDirection: 'row', gap: 14 },
+  lejantOge: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  kutucuk: { width: 12, height: 12, borderRadius: 3, borderWidth: 1 },
 });

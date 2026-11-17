@@ -1,54 +1,53 @@
-import { Button, FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSepet } from '../context/SepetContext';
+import Buton from '../components/Buton';
+import { ortak, renkler, yazi } from '../theme';
 
 export default function SepetScreen({ navigation }) {
   const { sepet, sepettenCikar, toplamFiyat } = useSepet();
 
   return (
-    <View style={styles.container}>
+    <View style={ortak.ekran}>
       <FlatList
         data={sepet}
         keyExtractor={(oge) => String(oge.sefer.id)}
-        contentContainerStyle={styles.liste}
-        ListEmptyComponent={<Text style={styles.bos}>Sepetiniz boş.</Text>}
+        contentContainerStyle={ortak.icerik}
+        ListEmptyComponent={<Text style={ortak.bos}>Sepetiniz boş.</Text>}
         renderItem={({ item }) => (
-          <View style={styles.kart}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.firma}>{item.sefer.firma}</Text>
-              <Text>
+          <View style={[ortak.camKart, styles.kart]}>
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text style={ortak.etiket}>{item.sefer.firma}</Text>
+              <Text style={ortak.baslik}>
                 {item.sefer.kalkis_havalimani} → {item.sefer.varis_havalimani}
               </Text>
-              <Text>
+              <Text style={ortak.metin}>
                 {item.sefer.kalkis_tarihi} · {item.sefer.kalkis_saati} → {item.sefer.varis_saati}
               </Text>
-              <Text>Koltuk: {item.koltuk}</Text>
-              <Text style={styles.fiyat}>{item.sefer.fiyat} ₺</Text>
+              <View style={ortak.satir}>
+                <Text style={ortak.metin}>Koltuk {item.koltuk}</Text>
+                <Text style={ortak.fiyat}>{item.sefer.fiyat} ₺</Text>
+              </View>
             </View>
-            <Button title="Çıkar" color="#c0392b" onPress={() => sepettenCikar(item.sefer.id)} />
+            <Pressable hitSlop={8} onPress={() => sepettenCikar(item.sefer.id)}>
+              <Text style={styles.cikar}>Çıkar</Text>
+            </Pressable>
           </View>
         )}
       />
 
-      <View style={styles.alt}>
-        <Text style={styles.toplam}>Toplam: {toplamFiyat} ₺</Text>
-        <Button title="Başka Uçuş Ekle" onPress={() => navigation.popToTop()} />
-        <Button
-          title="Devam Et"
-          disabled={sepet.length === 0}
-          onPress={() => navigation.navigate('YolcuBilgileri')}
-        />
+      <View style={ortak.altPanel}>
+        <View style={ortak.satir}>
+          <Text style={ortak.etiket}>Toplam</Text>
+          <Text style={[ortak.baslik, { color: renkler.seftali }]}>{toplamFiyat} ₺</Text>
+        </View>
+        <Buton baslik="Devam Et" disabled={sepet.length === 0} onPress={() => navigation.navigate('YolcuBilgileri')} />
+        <Buton baslik="Başka Uçuş Ekle" tur="ikincil" onPress={() => navigation.popToTop()} />
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f2f2f2' },
-  liste: { padding: 12, gap: 10 },
-  bos: { textAlign: 'center', color: '#666', marginTop: 40 },
-  kart: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', padding: 12, borderRadius: 8, gap: 8 },
-  firma: { fontSize: 16, fontWeight: 'bold' },
-  fiyat: { fontWeight: 'bold', color: '#2980b9', marginTop: 4 },
-  alt: { backgroundColor: '#fff', padding: 12, gap: 8, elevation: 8 },
-  toplam: { fontSize: 18, fontWeight: 'bold', textAlign: 'right' },
+  kart: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  cikar: { fontFamily: yazi.kalin, fontSize: 13, color: renkler.hata },
 });

@@ -1,6 +1,7 @@
 import { useWindowDimensions } from 'react-native';
 import Svg, { G, Polygon, Rect, Text as SvgText } from 'react-native-svg';
 import { HARFLER, SIRA_SAYISI } from '../utils/koltukOzellikleri';
+import { renkler } from '../theme';
 
 // Ölçüler (SVG birimi). Çizim ekran genişliğine göre ölçeklenir.
 const KOLTUK = 30;
@@ -32,22 +33,22 @@ export default function KoltukHaritasi({ doluKoltuklar, seciliKoltuk, onSec }) {
       viewBox={`0 0 ${GENISLIK} ${YUKSEKLIK}`}
     >
       {/* Kanatlar (8-12. sıralar) */}
-      <Polygon points={`30,${kanatUst} 0,${kanatUst + 40} 0,${kanatAlt} 30,${kanatAlt}`} fill="#cfd8dc" />
+      <Polygon points={`30,${kanatUst} 0,${kanatUst + 40} 0,${kanatAlt} 30,${kanatAlt}`} fill={renkler.zeminAcik} />
       <Polygon
         points={`${GENISLIK - 30},${kanatUst} ${GENISLIK},${kanatUst + 40} ${GENISLIK},${kanatAlt} ${GENISLIK - 30},${kanatAlt}`}
-        fill="#cfd8dc"
+        fill={renkler.zeminAcik}
       />
 
       {/* Gövde */}
-      <Rect x={30} y={0} width={GENISLIK - 60} height={YUKSEKLIK} rx={60} fill="#f5f5f5" stroke="#999" />
+      <Rect x={30} y={0} width={GENISLIK - 60} height={YUKSEKLIK} rx={60} fill="#151B33" stroke={renkler.camKenar} />
 
       {/* Acil çıkış kapıları (9-10. sıralar) */}
-      <Rect x={27} y={siraY(9)} width={6} height={2 * KOLTUK + ARALIK} fill="#27ae60" />
-      <Rect x={GENISLIK - 33} y={siraY(9)} width={6} height={2 * KOLTUK + ARALIK} fill="#27ae60" />
+      <Rect x={27} y={siraY(9)} width={6} height={2 * KOLTUK + ARALIK} fill={renkler.seftali} />
+      <Rect x={GENISLIK - 33} y={siraY(9)} width={6} height={2 * KOLTUK + ARALIK} fill={renkler.seftali} />
 
       {/* Harf başlıkları */}
       {HARFLER.map((harf, i) => (
-        <SvgText key={harf} x={koltukX(i) + KOLTUK / 2} y={UST - 10} fontSize={12} textAnchor="middle" fill="#555">
+        <SvgText key={harf} x={koltukX(i) + KOLTUK / 2} y={UST - 10} fontSize={12} textAnchor="middle" fill={renkler.metinSoluk}>
           {harf}
         </SvgText>
       ))}
@@ -57,16 +58,20 @@ export default function KoltukHaritasi({ doluKoltuklar, seciliKoltuk, onSec }) {
         const y = siraY(sira);
         return (
           <G key={sira}>
-            <SvgText x={GENISLIK / 2} y={y + 19} fontSize={11} textAnchor="middle" fill="#888">
+            <SvgText x={GENISLIK / 2} y={y + 19} fontSize={11} textAnchor="middle" fill="#6B7499">
               {sira}
             </SvgText>
             {HARFLER.map((harf, i) => {
               const kod = `${sira}${harf}`;
               const dolu = doluKoltuklar.includes(kod);
               const secili = kod === seciliKoltuk;
-              let dolgu = '#fff';
-              if (dolu) dolgu = '#bdbdbd';
-              if (secili) dolgu = '#2980b9';
+              let dolgu = 'rgba(139,156,255,0.18)'; // boş
+              let kenar = sira === 9 || sira === 10 ? renkler.seftali : 'rgba(139,156,255,0.5)';
+              if (dolu) {
+                dolgu = 'rgba(255,255,255,0.04)';
+                kenar = 'rgba(255,255,255,0.08)';
+              }
+              if (secili) dolgu = kenar = renkler.seftali;
               return (
                 <Rect
                   key={kod}
@@ -76,8 +81,8 @@ export default function KoltukHaritasi({ doluKoltuklar, seciliKoltuk, onSec }) {
                   height={KOLTUK}
                   rx={6}
                   fill={dolgu}
-                  stroke={sira === 9 || sira === 10 ? '#e67e22' : '#2980b9'}
-                  strokeWidth={2}
+                  stroke={kenar}
+                  strokeWidth={1.5}
                   onPress={dolu ? undefined : () => onSec(kod)}
                 />
               );
@@ -87,8 +92,8 @@ export default function KoltukHaritasi({ doluKoltuklar, seciliKoltuk, onSec }) {
       })}
 
       {/* Tuvalet (20. sıranın arkası) */}
-      <Rect x={GENISLIK / 2 - 30} y={siraY(SIRA_SAYISI) + 42} width={60} height={24} rx={4} fill="#ecf0f1" stroke="#999" />
-      <SvgText x={GENISLIK / 2} y={siraY(SIRA_SAYISI) + 59} fontSize={12} textAnchor="middle" fill="#555">
+      <Rect x={GENISLIK / 2 - 30} y={siraY(SIRA_SAYISI) + 42} width={60} height={24} rx={4} fill={renkler.cam} stroke={renkler.camKenar} />
+      <SvgText x={GENISLIK / 2} y={siraY(SIRA_SAYISI) + 59} fontSize={12} textAnchor="middle" fill={renkler.metinSoluk}>
         WC
       </SvgText>
     </Svg>

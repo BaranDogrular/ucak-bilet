@@ -14,6 +14,7 @@ Mobil Programlama dersi için öğrenci ödevi. React Native (Expo) ile basit bi
 - Sepet durumu: React **Context API**
 - Bilet çıktısı: `expo-print` (yazdır / PDF) + `expo-sharing` (PDF paylaş)
 - Çizim: `react-native-svg` (koltuk haritası, koltuktan görünüm önizlemesi)
+- Tasarım: `expo-linear-gradient` (buton geçişi), `expo-font` + `@expo-google-fonts/fraunces`, `/sora`, `/jetbrains-mono`
 
 Paket eklerken her zaman `npx expo install <paket>` kullan.
 Çalıştırma: `npx expo start` (Expo Go ile test edilebilir).
@@ -58,8 +59,9 @@ src/
   context/SepetContext.js
   screens/              # AramaScreen, SonuclarScreen, KoltukSecimScreen, SepetScreen,
                         # YolcuBilgileriScreen, BiletScreen, BiletlerimScreen
-  components/           # SeferKarti, KoltukHaritasi, KoltukGorunumu
+  components/           # SeferKarti (+ RotaYayi), KoltukHaritasi, KoltukGorunumu, Buton
   utils/                # pnrUret.js, biletHtml.js (expo-print şablonu)
+  theme.js              # renkler, yazı tipleri, boşluk/köşe, ortak stiller
 ```
 
 ## Plan
@@ -73,6 +75,7 @@ src/
 7. Yolcu Bilgileri: Formik + Yup (TC 11 hane, e-posta, telefon) ✅
 8. Bilet: PNR üret, kaydet, yazdır, PDF paylaş ✅
 9. Biletlerim: rezervasyonları listele ✅
+10. Tasarım: theme.js + fontlar + tüm ekranları "Gece Uçuşu"na uyarla ✅
 
 ## Tasarım Rehberi — "Gece Uçuşu"
 
@@ -92,13 +95,34 @@ Seçilen konsept: `tasarimlar/index.html` → 3. konsept. Yeni ekran/bileşenler
 | metinSoluk | `#9AA3C7` | etiket, ikincil metin |
 | cam | `rgba(255,255,255,0.06)` + kenar `rgba(255,255,255,0.12)` | kartlar |
 
-- Ana buton: lila→şeftali yatay geçiş (`#8B9CFF → #FF9F7A`), koyu yazı (`#0B1020`), tam yuvarlak (hap). Geçiş için `expo-linear-gradient` gerekirse eklenebilir; yoksa düz `#FF9F7A`.
-- İkincil buton: saydam, ince açık kenarlı hap.
-- Koltuk: boş = lila %18 dolgu + lila kenar; dolu = çok soluk beyaz; seçili = şeftali + hafif parıltı; acil çıkış = şeftali kenar.
+**Yazı tipleri** (`@expo-google-fonts/*`, App.js'te `useFonts` ile yüklenir; özel fontta `fontWeight` kullanma, `fontFamily` ile ağırlık seç)
 
-**Yazı tipleri:** Başlık ve şehir adları **Fraunces** (500, vurgu kelimeler italik şeftali); arayüz metni **Sora** (300/400/600); PNR **JetBrains Mono**. `@expo-google-fonts/...` ile yüklenir.
+| Rol | Font |
+|---|---|
+| Başlık, şehir adı, saat | `Fraunces_500Medium` (vurgu kelime: `Fraunces_500Medium_Italic`, şeftali) |
+| Arayüz metni | `Sora_300Light` (gövde), `Sora_400Regular` (etiket), `Sora_600SemiBold` (kalın/buton) |
+| PNR kodu | `JetBrainsMono_700Bold` |
 
-**Biçim:** Kart köşe yarıçapı 18–26, butonlar hap; boşluk 4/8 ritmi (ekran kenarı 20, kart içi 16, öğeler arası 14). Emoji ikon yok, SVG ikon. Bilet: cam kart üstte (firma, şehirler arası kesikli yay + şeftali nokta, tarih/koltuk/yolcu), altta açık `#E8EAF6` şerit (PNR + QR).
+**Boşluk ve köşe** (`bosluk`, `kose`)
+
+- Boşluk: xs 4 · s 8 · m 14 · l 20 · xl 28 → ekran kenarı 20, kart içi 16, öğeler arası 14.
+- Köşe: küçük 8 · kart 18 · büyük (bilet) 26 · hap 999 (butonlar).
+
+**Kart stili (`ortak.camKart`):** arka plan `rgba(255,255,255,0.06)`, 1px kenar `rgba(255,255,255,0.12)`, köşe 18, iç boşluk 16. Gölge yok. `expo-blur` yalnızca gerçekten gerekirse eklenir.
+
+**Buton stili (`components/Buton.js`):**
+- `tur="ana"`: `expo-linear-gradient` ile lila→şeftali yatay geçiş, yazı `#0B1020` Sora 600 15px, dikey iç boşluk 15, hap köşe.
+- `tur="ikincil"`: saydam, 1px `rgba(255,255,255,0.25)` kenar, yazı `#E8EAF6`.
+- Basılınca opaklık 0.8, pasifken 0.4.
+
+**Diğer:**
+- Koltuk: boş = lila %18 dolgu + lila kenar; dolu = çok soluk beyaz; seçili = şeftali; acil çıkış = şeftali kenar.
+- Bilet: üstte lila tonlu cam kart (firma, şehirler arası kesikli yay + şeftali nokta, yolcu/koltuk/fiyat), altta açık `#E8EAF6` şerit (PNR).
+- Emoji ikon yok; gerekirse SVG.
+
+**React Native kuralları:**
+- Renkler ve ortak stiller **`src/theme.js`** içinde (`renkler`, `gecis`, `yazi`, `bosluk`, `kose`, `ortak`). Ekranlarda sabit hex yazma, buradan al.
+- Navigasyon başlığı ve ekran zemini App.js'teki koyu tema (`navTema`) ile gelir; StatusBar `light`.
 
 ## Çalışma Kuralları
 

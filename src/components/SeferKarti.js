@@ -1,32 +1,39 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
+import { ortak, renkler, yazi } from '../theme';
+
+// İki şehir arasındaki kesikli yay ve ortasındaki şeftali nokta
+export function RotaYayi() {
+  return (
+    <Svg width="100%" height={36} viewBox="0 0 100 40" preserveAspectRatio="none" style={{ flex: 1, marginHorizontal: 8 }}>
+      <Path d="M4 34 Q50 -6 96 34" stroke={renkler.lila} strokeDasharray="3 4" fill="none" />
+      <Circle cx={50} cy={14} r={4} fill={renkler.seftali} />
+    </Svg>
+  );
+}
 
 // Sonuçlar listesindeki tek bir sefer: firma, saatler, havalimanları ve fiyat
 export default function SeferKarti({ sefer, onPress }) {
   return (
-    <Pressable style={styles.kart} onPress={onPress}>
-      <View style={styles.satir}>
-        <Text style={styles.firma}>{sefer.firma}</Text>
-        <Text style={styles.fiyat}>{sefer.fiyat} ₺</Text>
+    <Pressable style={({ pressed }) => [ortak.camKart, styles.kart, pressed && { opacity: 0.7 }]} onPress={onPress}>
+      <View style={ortak.satir}>
+        <Text style={ortak.etiket}>{sefer.firma}</Text>
+        <Text style={ortak.fiyat}>{sefer.fiyat} ₺</Text>
       </View>
-      <View style={styles.satir}>
+      <View style={ortak.satir}>
         <Text style={styles.saat}>{sefer.kalkis_saati}</Text>
-        <Text style={styles.ok}>→</Text>
+        <RotaYayi />
         <Text style={styles.saat}>{sefer.varis_saati}</Text>
       </View>
-      <View style={styles.satir}>
-        <Text style={styles.havalimani}>{sefer.kalkis_havalimani}</Text>
-        <Text style={styles.havalimani}>{sefer.varis_havalimani}</Text>
+      <View style={ortak.satir}>
+        <Text style={ortak.kod}>{sefer.kalkis_havalimani}</Text>
+        <Text style={ortak.kod}>{sefer.varis_havalimani}</Text>
       </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  kart: { backgroundColor: '#fff', borderRadius: 8, padding: 12, gap: 6, elevation: 2 },
-  satir: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  firma: { fontSize: 16, fontWeight: 'bold' },
-  fiyat: { fontSize: 18, fontWeight: 'bold', color: '#c0392b' },
-  saat: { fontSize: 20 },
-  ok: { fontSize: 18, color: '#888' },
-  havalimani: { fontSize: 12, color: '#666' },
+  kart: { gap: 6 },
+  saat: { fontFamily: yazi.baslik, fontSize: 24, color: renkler.metin },
 });

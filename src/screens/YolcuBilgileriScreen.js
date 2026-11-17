@@ -1,6 +1,8 @@
 import { Formik } from 'formik';
 import * as Yup from 'yup';
-import { Button, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import Buton from '../components/Buton';
+import { kose, ortak, renkler, yazi } from '../theme';
 
 const dogrulama = Yup.object({
   ad: Yup.string().trim().required('Ad zorunludur'),
@@ -30,10 +32,10 @@ export default function YolcuBilgileriScreen({ navigation }) {
       onSubmit={(yolcu) => navigation.navigate('Bilet', { yolcu })}
     >
       {({ values, errors, touched, handleChange, handleBlur, handleSubmit }) => (
-        <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+        <ScrollView style={ortak.ekran} contentContainerStyle={ortak.icerik} keyboardShouldPersistTaps="handled">
           {alanlar.map((alan) => (
             <View key={alan.ad}>
-              <Text style={styles.etiket}>{alan.etiket}</Text>
+              <Text style={[ortak.etiket, styles.etiket]}>{alan.etiket}</Text>
               <TextInput
                 style={styles.girdi}
                 value={values[alan.ad]}
@@ -42,11 +44,15 @@ export default function YolcuBilgileriScreen({ navigation }) {
                 keyboardType={alan.klavye || 'default'}
                 maxLength={alan.maxLength}
                 autoCapitalize={alan.ad === 'email' ? 'none' : 'words'}
+                placeholderTextColor={renkler.metinSoluk}
+                selectionColor={renkler.seftali}
               />
               {touched[alan.ad] && errors[alan.ad] && <Text style={styles.hata}>{errors[alan.ad]}</Text>}
             </View>
           ))}
-          <Button title="Satın Al" onPress={handleSubmit} />
+          <View style={{ marginTop: 8 }}>
+            <Buton baslik="Satın Al" onPress={handleSubmit} />
+          </View>
         </ScrollView>
       )}
     </Formik>
@@ -54,8 +60,17 @@ export default function YolcuBilgileriScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 16, gap: 12 },
-  etiket: { fontWeight: 'bold', marginBottom: 4 },
-  girdi: { borderWidth: 1, borderColor: '#ccc', borderRadius: 6, padding: 10, fontSize: 16 },
-  hata: { color: 'red', marginTop: 4 },
+  etiket: { marginBottom: 6 },
+  girdi: {
+    backgroundColor: renkler.cam,
+    borderWidth: 1,
+    borderColor: renkler.camKenar,
+    borderRadius: kose.kart,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    fontSize: 16,
+    fontFamily: yazi.normal,
+    color: renkler.metin,
+  },
+  hata: { fontFamily: yazi.normal, fontSize: 12, color: renkler.hata, marginTop: 4 },
 });

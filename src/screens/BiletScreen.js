@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Button, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
@@ -7,6 +7,9 @@ import { useSepet } from '../context/SepetContext';
 import { rezervasyonlariKaydet } from '../db/database';
 import pnrUret from '../utils/pnrUret';
 import biletHtml from '../utils/biletHtml';
+import Buton from '../components/Buton';
+import { RotaYayi } from '../components/SeferKarti';
+import { kose, ortak, renkler, yazi } from '../theme';
 
 export default function BiletScreen({ navigation, route }) {
   const { yolcu } = route.params;
@@ -45,53 +48,93 @@ export default function BiletScreen({ navigation, route }) {
   }
 
   if (durum === 'kaydediliyor') {
-    return <ActivityIndicator style={{ flex: 1 }} size="large" />;
+    return <ActivityIndicator style={ortak.ekran} size="large" color={renkler.seftali} />;
   }
 
   if (durum === 'hata') {
     return (
-      <View style={styles.ortala}>
+      <View style={[ortak.ekran, styles.ortala]}>
         <Text style={styles.hata}>Bilet kaydedilemedi. Seçtiğiniz koltuk başkası tarafından alınmış olabilir.</Text>
-        <Button title="Sepete Dön" onPress={() => navigation.navigate('Sepet')} />
+        <Buton baslik="Sepete Dön" tur="ikincil" onPress={() => navigation.navigate('Sepet')} />
       </View>
     );
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.baslik}>Biletiniz oluşturuldu</Text>
-      <Text style={styles.pnr}>PNR: {pnr}</Text>
-      <Text>
-        {yolcu.ad} {yolcu.soyad} — TC: {yolcu.tc}
+    <ScrollView style={ortak.ekran} contentContainerStyle={ortak.icerik}>
+      <Text style={ortak.etiket}>İyi yolculuklar</Text>
+      <Text style={ortak.buyukBaslik}>
+        Biletin <Text style={styles.vurgu}>hazır</Text>
       </Text>
 
       {ogeler.map(({ sefer, koltuk }) => (
-        <View key={sefer.id} style={styles.kart}>
-          <Text style={styles.firma}>
-            {sefer.firma} — {sefer.kalkis_tarihi}
-          </Text>
-          <Text>
-            {sefer.kalkis_havalimani} {sefer.kalkis_saati} → {sefer.varis_havalimani} {sefer.varis_saati}
-          </Text>
-          <Text>
-            Koltuk: {koltuk} · {sefer.fiyat} TL
-          </Text>
+        <View key={sefer.id} style={styles.bilet}>
+          <View style={styles.biletUst}>
+            <View style={ortak.satir}>
+              <Text style={ortak.etiket}>{sefer.firma}</Text>
+              <Text style={ortak.etiket}>{sefer.kalkis_tarihi}</Text>
+            </View>
+            <View style={ortak.satir}>
+              <View>
+                <Text style={ortak.etiket}>{sefer.kalkis_saati}</Text>
+                <Text style={styles.havalimani}>{sefer.kalkis_havalimani}</Text>
+              </View>
+              <RotaYayi />
+              <View style={{ alignItems: 'flex-end' }}>
+                <Text style={ortak.etiket}>{sefer.varis_saati}</Text>
+                <Text style={styles.havalimani}>{sefer.varis_havalimani}</Text>
+              </View>
+            </View>
+            <View style={ortak.satir}>
+              <View>
+                <Text style={ortak.etiket}>Yolcu</Text>
+                <Text style={ortak.kalin}>{yolcu.ad} {yolcu.soyad}</Text>
+              </View>
+              <View>
+                <Text style={ortak.etiket}>Koltuk</Text>
+                <Text style={ortak.kalin}>{koltuk}</Text>
+              </View>
+              <View>
+                <Text style={ortak.etiket}>Fiyat</Text>
+                <Text style={ortak.fiyat}>{sefer.fiyat} ₺</Text>
+              </View>
+            </View>
+          </View>
+          <View style={styles.biletAlt}>
+            <Text style={styles.pnrEtiket}>PNR kodu</Text>
+            <Text style={styles.pnr}>{pnr}</Text>
+          </View>
         </View>
       ))}
 
-      <Button title="Yazdır" onPress={yazdir} />
-      <Button title="PDF Paylaş" onPress={pdfPaylas} />
-      <Button title="Biletlerim" onPress={() => navigation.navigate('Biletlerim')} />
+      <View style={styles.ikili}>
+        <View style={{ flex: 1 }}>
+          <Buton baslik="Yazdır" tur="ikincil" onPress={yazdir} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Buton baslik="PDF Paylaş" onPress={pdfPaylas} />
+        </View>
+      </View>
+      <Buton baslik="Biletlerim" tur="ikincil" onPress={() => navigation.navigate('Biletlerim')} />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 16, gap: 12 },
-  ortala: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16, gap: 16 },
-  baslik: { fontSize: 20, fontWeight: 'bold' },
-  pnr: { fontSize: 24, fontWeight: 'bold', letterSpacing: 3, color: '#c8102e' },
-  kart: { borderWidth: 1, borderColor: '#ccc', borderRadius: 8, padding: 12, gap: 4 },
-  firma: { fontWeight: 'bold' },
-  hata: { color: 'red', textAlign: 'center' },
+  ortala: { justifyContent: 'center', padding: 20, gap: 16 },
+  vurgu: { fontFamily: yazi.baslikItalik, color: renkler.seftali },
+  bilet: {
+    borderRadius: kose.buyuk,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: renkler.camKenar,
+    backgroundColor: 'rgba(139,156,255,0.15)',
+  },
+  biletUst: { padding: 18, gap: 14 },
+  havalimani: { fontFamily: yazi.baslik, fontSize: 20, color: renkler.metin },
+  biletAlt: { backgroundColor: renkler.metin, paddingVertical: 14, paddingHorizontal: 18 },
+  pnrEtiket: { fontFamily: yazi.normal, fontSize: 11, color: '#4A5175' },
+  pnr: { fontFamily: yazi.kod, fontSize: 22, letterSpacing: 3, color: renkler.zemin },
+  ikili: { flexDirection: 'row', gap: 10 },
+  hata: { fontFamily: yazi.normal, color: renkler.hata, textAlign: 'center' },
 });

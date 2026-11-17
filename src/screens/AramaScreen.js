@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Alert, Button, Platform, StyleSheet, Text, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Picker } from '@react-native-picker/picker';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useSQLiteContext } from 'expo-sqlite';
 import { illeriGetir, tarihMetni } from '../db/database';
+import Buton from '../components/Buton';
+import { ortak, renkler, yazi } from '../theme';
 
 export default function AramaScreen({ navigation }) {
   const db = useSQLiteContext();
@@ -39,44 +42,68 @@ export default function AramaScreen({ navigation }) {
     });
   }
 
+  function ilSecici(deger, degistir) {
+    return (
+      <Picker
+        selectedValue={deger}
+        onValueChange={degistir}
+        style={styles.picker}
+        dropdownIconColor={renkler.lila}
+        itemStyle={styles.pickerOge}
+      >
+        {iller.map((il) => (
+          <Picker.Item key={il.id} label={il.ad} value={il.id} />
+        ))}
+      </Picker>
+    );
+  }
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.etiket}>Nereden</Text>
-      <Picker selectedValue={neredenId} onValueChange={setNeredenId} style={styles.picker}>
-        {iller.map((il) => (
-          <Picker.Item key={il.id} label={il.ad} value={il.id} />
-        ))}
-      </Picker>
+    <SafeAreaView style={ortak.ekran}>
+      <ScrollView contentContainerStyle={ortak.icerik}>
+        <Text style={[ortak.etiket, { fontSize: 13 }]}>İyi yolculuklar</Text>
+        <Text style={ortak.buyukBaslik}>
+          Bir sonraki{'\n'}
+          <Text style={styles.vurgu}>yolculuğun</Text> nereye?
+        </Text>
 
-      <Text style={styles.etiket}>Nereye</Text>
-      <Picker selectedValue={nereyeId} onValueChange={setNereyeId} style={styles.picker}>
-        {iller.map((il) => (
-          <Picker.Item key={il.id} label={il.ad} value={il.id} />
-        ))}
-      </Picker>
+        <View style={ortak.camKart}>
+          <Text style={ortak.etiket}>Nereden</Text>
+          {ilSecici(neredenId, setNeredenId)}
+          <View style={styles.ayrac} />
+          <Text style={ortak.etiket}>Nereye</Text>
+          {ilSecici(nereyeId, setNereyeId)}
+        </View>
 
-      <Text style={styles.etiket}>Tarih</Text>
-      <Button title={tarih.toLocaleDateString('tr-TR')} onPress={() => setTarihGoster(true)} />
-      {tarihGoster && (
-        <DateTimePicker
-          value={tarih}
-          mode="date"
-          minimumDate={new Date()}
-          onChange={tarihDegisti}
-        />
-      )}
+        <Pressable style={ortak.camKart} onPress={() => setTarihGoster(true)}>
+          <Text style={ortak.etiket}>Tarih</Text>
+          <Text style={[ortak.kalin, { marginTop: 4 }]}>
+            {tarih.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'short' })}
+          </Text>
+        </Pressable>
+        {tarihGoster && (
+          <DateTimePicker
+            value={tarih}
+            mode="date"
+            minimumDate={new Date()}
+            onChange={tarihDegisti}
+            themeVariant="dark"
+          />
+        )}
 
-      <View style={styles.araButon}>
-        <Button title="Uçuş Ara" onPress={ara} />
-      </View>
-      <Button title="Biletlerim" onPress={() => navigation.navigate('Biletlerim')} />
-    </View>
+        <View style={styles.butonlar}>
+          <Buton baslik="Uçuşları Göster" onPress={ara} />
+          <Buton baslik="Biletlerim" tur="ikincil" onPress={() => navigation.navigate('Biletlerim')} />
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20, gap: 8 },
-  etiket: { fontSize: 16, fontWeight: 'bold', marginTop: 8 },
-  picker: { backgroundColor: '#f2f2f2' },
-  araButon: { marginTop: 24 },
+  vurgu: { fontFamily: yazi.baslikItalik, color: renkler.seftali },
+  picker: { color: renkler.metin, marginHorizontal: -8 },
+  pickerOge: { color: renkler.metin, fontFamily: yazi.baslik, fontSize: 20 },
+  ayrac: { height: 1, backgroundColor: renkler.camKenar, marginVertical: 8 },
+  butonlar: { gap: 10, marginTop: 12 },
 });
