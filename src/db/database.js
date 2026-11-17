@@ -151,3 +151,23 @@ export async function doluKoltuklariGetir(db, seferId) {
   const satirlar = await db.getAllAsync('SELECT koltuk FROM rezervasyonlar WHERE sefer_id = ?', seferId);
   return satirlar.map((satir) => satir.koltuk);
 }
+
+// Sepetteki her sefer için ayrı rezervasyon satırı yazar (aynı yolcu, aynı PNR)
+export async function rezervasyonlariKaydet(db, pnr, yolcu, ogeler) {
+  await db.withTransactionAsync(async () => {
+    for (const { sefer, koltuk } of ogeler) {
+      await db.runAsync(
+        `INSERT INTO rezervasyonlar (pnr, sefer_id, koltuk, ad, soyad, tc, telefon, email)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        pnr,
+        sefer.id,
+        koltuk,
+        yolcu.ad.trim(),
+        yolcu.soyad.trim(),
+        yolcu.tc,
+        yolcu.telefon,
+        yolcu.email.trim()
+      );
+    }
+  });
+}
