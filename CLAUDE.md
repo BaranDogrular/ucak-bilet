@@ -69,7 +69,7 @@ src/
 3. Arama: Picker (nereden/nereye) + DateTimePicker (tarih) ✅
 4. Sonuçlar: sefer listesi (firma, saat, fiyat) ✅
 5. Koltuk Seçimi: SVG koltuk haritası + koltuktan görünüm önizlemesi, dolu koltuklar seçilemez ✅
-6. Sepet: Context ile ekle/çıkar, toplam fiyat
+6. Sepet: Context ile ekle/çıkar, toplam fiyat ✅
 7. Yolcu Bilgileri: Formik + Yup (TC 11 hane, e-posta, telefon)
 8. Bilet: PNR üret, kaydet, yazdır, PDF paylaş
 9. Biletlerim: rezervasyonları listele

@@ -4,12 +4,14 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { doluKoltuklariGetir } from '../db/database';
 import KoltukHaritasi from '../components/KoltukHaritasi';
 import KoltukGorunumu from '../components/KoltukGorunumu';
+import { useSepet } from '../context/SepetContext';
 
 export default function KoltukSecimScreen({ navigation, route }) {
   const db = useSQLiteContext();
   const { sefer } = route.params;
   const [doluKoltuklar, setDoluKoltuklar] = useState([]);
   const [seciliKoltuk, setSeciliKoltuk] = useState(null);
+  const { sepeteEkle } = useSepet();
 
   useEffect(() => {
     doluKoltuklariGetir(db, sefer.id).then(setDoluKoltuklar);
@@ -39,7 +41,10 @@ export default function KoltukSecimScreen({ navigation, route }) {
         <Button
           title="Sepete Ekle"
           disabled={!seciliKoltuk}
-          onPress={() => navigation.navigate('Sepet', { sefer, koltuk: seciliKoltuk })}
+          onPress={() => {
+            sepeteEkle(sefer, seciliKoltuk);
+            navigation.navigate('Sepet');
+          }}
         />
       </View>
     </View>
