@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uçak Bileti — Tasarım Konseptleri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Sora:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #E7E5E0; color: #1A1A1A; font-family: Inter, system-ui, sans-serif; padding: 40px 16px 80px; }
+  h1.sayfa { font: 700 28px Inter; text-align: center; margin-bottom: 6px; }
+  p.alt { text-align: center; color: #555; margin-bottom: 40px; }
+
+  /* ---------- konsept başlığı ---------- */
+  .konsept { max-width: 1180px; margin: 0 auto 72px; }
+  .bilgi { background: #fff; border-radius: 20px; padding: 24px 28px; margin-bottom: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 32px; }
+  .bilgi h2 { grid-column: 1 / -1; font: 700 24px Inter; }
+  .bilgi h2 small { font-weight: 500; font-size: 14px; color: #777; margin-left: 8px; }
+  .bilgi .fikir { grid-column: 1 / -1; color: #333; line-height: 1.5; }
+  .bilgi h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #888; margin-bottom: 8px; }
+  .paleti { display: flex; flex-wrap: wrap; gap: 10px; }
+  .renk { display: flex; align-items: center; gap: 8px; font: 500 12px 'JetBrains Mono', monospace; }
+  .renk i { width: 28px; height: 28px; border-radius: 8px; border: 1px solid rgba(0,0,0,.12); display: block; }
+  .font-ornek { font-size: 14px; line-height: 1.6; }
+  @media (max-width: 640px) { .bilgi { grid-template-columns: 1fr; } }
+
+  .telefonlar { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; }
+  .tel-kutu { text-align: center; }
+  .tel-kutu > span { display: block; margin-top: 10px; font-size: 13px; color: #555; font-weight: 600; }
+  .phone { width: 340px; height: 720px; border-radius: 46px; padding: 10px; background: #111; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+  .screen { width: 100%; height: 100%; border-radius: 37px; overflow: hidden; position: relative; display: flex; flex-direction: column; }
+  .durum { height: 38px; flex: none; display: flex; justify-content: space-between; align-items: center; padding: 0 26px; font: 600 13px Inter; }
+  .icerik { flex: 1; padding: 6px 20px 20px; display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
+  .ikon { width: 18px; height: 18px; flex: none; }
+
+  /* koltuk haritası (ortak iskelet) */
+  .harita { display: grid; grid-template-columns: 18px repeat(3, 1fr) 16px repeat(3, 1fr); gap: 6px; align-items: center; }
+  .harita .sira { font-size: 10px; text-align: center; }
+  .harita .baslik { font-size: 10px; text-align: center; }
+  .seat { aspect-ratio: 1; border-radius: 7px; }
+  .lejant { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; }
+  .lejant b { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
+
+  /* =============== 1. YARATICI: KALKIŞ PANOSU =============== */
+  .k1 .screen { background: #111111; color: #F5F1E8; font-family: 'JetBrains Mono', monospace; }
+  .k1 .ust { font: 400 11px 'JetBrains Mono'; letter-spacing: .15em; color: #FFD400; }
+  .k1 .dev { font: 400 30px/1 'Archivo Black'; text-transform: uppercase; }
+  .k1 .flap { display: flex; gap: 3px; }
+  .k1 .flap b { width: 30px; height: 42px; background: #2B2B2B; color: #FFD400; font: 400 26px/42px 'Archivo Black'; text-align: center; border-radius: 4px; position: relative; }
+  .k1 .flap b::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: #111; }
+  .k1 .rota { border: 2px solid #2B2B2B; border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .k1 .rota .satir { display: flex; justify-content: space-between; align-items: center; }
+  .k1 .etiket { font-size: 10px; color: #8A8A8A; letter-spacing: .12em; }
+  .k1 .degistir { width: 40px; height: 40px; border-radius: 50%; background: #FF4D2E; display: grid; place-items: center; color: #111; }
+  .k1 .tarihler { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .k1 .tarih { border: 2px solid #2B2B2B; padding: 8px 0; text-align: center; border-radius: 6px; font-size: 10px; color: #8A8A8A; }
+  .k1 .tarih strong { display: block; font: 400 20px 'Archivo Black'; color: #F5F1E8; }
+  .k1 .tarih.secili { background: #FFD400; border-color: #FFD400; color: #111; }
+  .k1 .tarih.secili strong { color: #111; }
+  .k1 .btn { background: #FFD400; color: #111; font: 400 18px 'Archivo Black'; padding: 18px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+  .k1 .pano { font-size: 11px; border-top: 2px solid #2B2B2B; padding-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .k1 .pano div { display: flex; justify-content: space-between; }
+  .k1 .pano em { font-style: normal; color: #FFD400; }
+  .k1 .seat { background: #F5F1E8; border-radius: 3px; }
+  .k1 .seat.dolu { background: #2B2B2B; background-image: repeating-linear-gradient(45deg, transparent 0 3px, #3d3d3d 3px 5px); }
+  .k1 .seat.secili { background: #FFD400; outline: 3px solid #FF4D2E; outline-offset: 1px; }
+  .k1 .seat.acil { box-shadow: inset 0 -4px 0 #FF4D2E; }
+  .k1 .harita .sira, .k1 .harita .baslik { color: #8A8A8A; }
+  .k1 .gorunum { border: 2px solid #FFD400; border-radius: 6px; overflow: hidden; }
+  .k1 .gorunum .alt-yazi { background: #FFD400; color: #111; font-size: 11px; font-weight: 700; padding: 6px 10px; display: flex; justify-content: space-between; }
+  .k1 .etiketler { display: flex; gap: 6px; flex-wrap: wrap; }
+  .k1 .etiketler span { font-size: 10px; border: 1px solid #F5F1E8; padding: 3px 7px; border-radius: 3px; }
+  .k1 .etiketler span.u { border-color: #FF4D2E; color: #FF4D2E; }
+  .k1 .bilet { background: #FFD400; color: #111; border-radius: 8px; flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .k1 .bilet .ust-bant { background: #111; color: #FFD400; margin: 10px; padding: 8px 10px; border-radius: 4px; font-size: 11px; display: flex; justify-content: space-between; }
+  .k1 .bilet .govde { padding: 4px 18px; display: flex; flex-direction: column; gap: 12px; }
+  .k1 .bilet .buyuk { font: 400 56px/0.9 'Archivo Black'; display: flex; justify-content: space-between; align-items: center; }
+  .k1 .bilet .izgara { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; font-size: 10px; }
+  .k1 .bilet .izgara strong { display: block; font: 400 18px 'Archivo Black'; }
+  .k1 .bilet .delik { border-top: 3px dashed #111; margin: 6px 0; position: relative; }
+  .k1 .bilet .pnr { font: 400 34px 'Archivo Black'; letter-spacing: .08em; }
+  .k1 .barkod { height: 46px; margin: auto 18px 16px; background: repeating-linear-gradient(90deg, #111 0 2px, transparent 2px 4px, #111 4px 7px, transparent 7px 8px, #111 8px 9px, transparent 9px 12px); }
+  .k1 .ikili { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .k1 .ikili div { border: 2px solid #F5F1E8; padding: 12px; text-align: center; font-weight: 700; font-size: 13px; border-radius: 6px; }
+  .k1 .ikili div:first-child { background: #F5F1E8; color: #111; }
+
+  /* =============== 2. TANIDIK: GÖKYÜZÜ =============== */
+  .k2 .screen { background: #F1F5F9; color: #0F172A; font-family: Inter, sans-serif; }
+  .k2 .hero { background: linear-gradient(160deg, #1E3A8A, #2563EB); color: #fff; padding: 0 20px 70px; }
+  .k2 .hero .durum { padding: 0 6px; }
+  .k2 .hero h4 { font-size: 22px; font-weight: 700; margin-top: 10px; }
+  .k2 .hero p { font-size: 13px; opacity: .85; margin-top: 4px; }
+  .k2 .icerik { margin-top: -56px; }
+  .k2 .kart { background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 4px 16px rgba(15,23,42,.08); }
+  .k2 .segment { display: grid; grid-template-columns: 1fr 1fr; background: #EFF6FF; border-radius: 10px; padding: 4px; margin-bottom: 14px; font-size: 13px; font-weight: 600; text-align: center; }
+  .k2 .segment span { padding: 8px; border-radius: 8px; color: #475569; }
+  .k2 .segment span.aktif { background: #fff; color: #1E3A8A; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+  .k2 .alan { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid #E2E8F0; position: relative; }
+  .k2 .alan:last-child { border: 0; }
+  .k2 .alan .ikon { color: #3B82F6; }
+  .k2 .alan small { display: block; font-size: 11px; color: #64748B; }
+  .k2 .alan strong { font-size: 16px; font-weight: 600; }
+  .k2 .ters { position: absolute; right: 0; top: 34px; width: 36px; height: 36px; border-radius: 50%; background: #fff; border: 1px solid #E2E8F0; display: grid; place-items: center; color: #1E3A8A; z-index: 1; }
+  .k2 .btn { background: #EA580C; color: #fff; text-align: center; font-weight: 700; font-size: 16px; padding: 15px; border-radius: 12px; }
+  .k2 .baslik-sat { font-size: 14px; font-weight: 700; }
+  .k2 .son { display: flex; gap: 10px; align-items: center; font-size: 13px; }
+  .k2 .son .rozet { width: 36px; height: 36px; border-radius: 10px; background: #EFF6FF; color: #1E3A8A; display: grid; place-items: center; }
+  .k2 .son small { color: #64748B; display: block; }
+  .k2 .ust-bar { display: flex; align-items: center; gap: 10px; padding: 4px 20px 12px; background: #fff; border-bottom: 1px solid #E2E8F0; }
+  .k2 .ust-bar strong { font-size: 15px; }
+  .k2 .ust-bar small { display: block; color: #64748B; font-size: 12px; }
+  .k2 .seat { background: #fff; border: 1.5px solid #93C5FD; }
+  .k2 .seat.dolu { background: #CBD5E1; border-color: #CBD5E1; }
+  .k2 .seat.secili { background: #1E3A8A; border-color: #1E3A8A; }
+  .k2 .seat.acil { border-color: #EA580C; }
+  .k2 .harita .sira, .k2 .harita .baslik { color: #64748B; }
+  .k2 .gorunum { border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 4px 16px rgba(15,23,42,.08); }
+  .k2 .gorunum .alt-yazi { padding: 10px 12px; font-size: 12px; }
+  .k2 .chips { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .k2 .chips span { background: #EFF6FF; color: #1E40AF; font-size: 11px; padding: 3px 8px; border-radius: 99px; font-weight: 600; }
+  .k2 .chips span.u { background: #FFF7ED; color: #C2410C; }
+  .k2 .alt-cta { margin-top: auto; display: flex; justify-content: space-between; align-items: center; }
+  .k2 .alt-cta strong { font-size: 18px; }
+  .k2 .alt-cta small { display: block; color: #64748B; font-size: 11px; }
+  .k2 .alt-cta .btn { padding: 12px 20px; font-size: 14px; }
+  .k2 .basari { text-align: center; padding: 6px 0 0; }
+  .k2 .basari .tik { width: 48px; height: 48px; border-radius: 50%; background: #DCFCE7; color: #16A34A; display: grid; place-items: center; margin: 0 auto 8px; }
+  .k2 .basari strong { font-size: 17px; }
+  .k2 .basari small { display: block; color: #64748B; font-size: 12px; }
+  .k2 .bilet { background: #fff; border-radius: 16px; box-shadow: 0 4px 16px rgba(15,23,42,.08); overflow: hidden; }
+  .k2 .bilet .firma { background: #1E3A8A; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; }
+  .k2 .bilet .rota { display: flex; justify-content: space-between; align-items: center; padding: 16px; }
+  .k2 .bilet .rota strong { font-size: 26px; display: block; }
+  .k2 .bilet .rota small { color: #64748B; font-size: 11px; }
+  .k2 .bilet .cizgi { flex: 1; margin: 0 10px; border-top: 2px dashed #CBD5E1; position: relative; text-align: center; }
+  .k2 .bilet .cizgi .ikon { position: absolute; left: 50%; top: -10px; transform: translateX(-50%); background: #fff; color: #3B82F6; padding: 0 2px; width: 22px; }
+  .k2 .bilet .detay { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 16px 14px; font-size: 11px; color: #64748B; }
+  .k2 .bilet .detay strong { display: block; color: #0F172A; font-size: 14px; }
+  .k2 .bilet .kesik { height: 20px; position: relative; border-top: 2px dashed #E2E8F0; margin: 0 14px; }
+  .k2 .bilet .kesik::before, .k2 .bilet .kesik::after { content: ''; position: absolute; top: -11px; width: 20px; height: 20px; border-radius: 50%; background: #F1F5F9; }
+  .k2 .bilet .kesik::before { left: -24px; } .k2 .bilet .kesik::after { right: -24px; }
+  .k2 .bilet .pnr { display: flex; justify-content: space-between; align-items: center; padding: 0 16px 16px; }
+  .k2 .bilet .pnr strong { font: 700 22px 'JetBrains Mono'; letter-spacing: .1em; color: #1E3A8A; }
+  .k2 .bilet .pnr small { color: #64748B; font-size: 11px; display: block; }
+  .k2 .ikili { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; }
+  .k2 .ikili div { padding: 13px; text-align: center; border-radius: 12px; font-weight: 600; font-size: 14px; display: flex; gap: 6px; justify-content: center; align-items: center; }
+  .k2 .ikili .bir { border: 1.5px solid #1E3A8A; color: #1E3A8A; background: #fff; }
+  .k2 .ikili .iki { background: #EA580C; color: #fff; }
+
+  /* =============== 3. SERBEST: GECE UÇUŞU =============== */
+  .k3 .screen { background: radial-gradient(120% 60% at 80% 0%, #2A2F6B 0%, #0B1020 60%); color: #E8EAF6; font-family: Sora, sans-serif; font-weight: 300; }
+  .k3 .serif { font-family: Fraunces, serif; font-weight: 500; }
+  .k3 .selam { font-size: 13px; color: #9AA3C7; }
+  .k3 h4 { font: 500 30px/1.1 Fraunces, serif; }
+  .k3 h4 em { color: #FF9F7A; font-style: italic; }
+  .k3 .cam { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 22px; padding: 16px; backdrop-filter: blur(12px); }
+  .k3 .sehirler { display: flex; justify-content: space-between; align-items: center; }
+  .k3 .sehirler small { font-size: 11px; color: #9AA3C7; display: block; }
+  .k3 .sehirler strong { font: 500 24px Fraunces, serif; }
+  .k3 .sehirler .kod { font-size: 11px; color: #8B9CFF; letter-spacing: .1em; }
+  .k3 .yay { flex: 1; height: 40px; margin: 0 8px; }
+  .k3 .satir2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .k3 .satir2 .cam { padding: 12px 14px; border-radius: 18px; }
+  .k3 .satir2 small { display: block; font-size: 11px; color: #9AA3C7; }
+  .k3 .satir2 strong { font-weight: 600; font-size: 15px; }
+  .k3 .btn { background: linear-gradient(90deg, #8B9CFF, #FF9F7A); color: #0B1020; font-weight: 600; text-align: center; padding: 16px; border-radius: 99px; font-size: 15px; margin-top: auto; }
+  .k3 .firmalar { display: flex; gap: 8px; }
+  .k3 .firmalar span { font-size: 11px; padding: 6px 12px; border-radius: 99px; border: 1px solid rgba(255,255,255,.15); color: #C7CCE8; }
+  .k3 .firmalar span.aktif { background: #E8EAF6; color: #0B1020; border-color: #E8EAF6; font-weight: 600; }
+  .k3 .ust3 { display: flex; justify-content: space-between; align-items: center; }
+  .k3 .ust3 small { color: #9AA3C7; font-size: 12px; }
+  .k3 .seat { background: rgba(139,156,255,.18); border: 1px solid rgba(139,156,255,.4); border-radius: 8px 8px 4px 4px; }
+  .k3 .seat.dolu { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.08); }
+  .k3 .seat.secili { background: #FF9F7A; border-color: #FF9F7A; box-shadow: 0 0 14px rgba(255,159,122,.7); }
+  .k3 .seat.acil { border-color: #FF9F7A; }
+  .k3 .harita .sira, .k3 .harita .baslik { color: #6B7499; }
+  .k3 .gorunum { border-radius: 22px; overflow: hidden; border: 1px solid rgba(255,255,255,.12); }
+  .k3 .gorunum .alt-yazi { padding: 10px 14px; background: rgba(255,255,255,.05); font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .k3 .gorunum .alt-yazi strong { font: 500 18px Fraunces, serif; }
+  .k3 .lejant { color: #9AA3C7; }
+  .k3 .bilet3 { border-radius: 26px; overflow: hidden; background: linear-gradient(170deg, rgba(139,156,255,.25), rgba(255,159,122,.12)); border: 1px solid rgba(255,255,255,.15); }
+  .k3 .bilet3 .ust { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+  .k3 .bilet3 .firma { display: flex; justify-content: space-between; font-size: 12px; color: #C7CCE8; }
+  .k3 .bilet3 .detay { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 11px; color: #9AA3C7; }
+  .k3 .bilet3 .detay strong { display: block; color: #E8EAF6; font-weight: 600; font-size: 15px; }
+  .k3 .bilet3 .alt { background: #E8EAF6; color: #0B1020; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+  .k3 .bilet3 .alt small { font-size: 11px; color: #4A5175; display: block; }
+  .k3 .bilet3 .alt strong { font: 600 22px 'JetBrains Mono'; letter-spacing: .12em; }
+  .k3 .qr { width: 56px; height: 56px; display: grid; grid-template-columns: repeat(7, 1fr); }
+  .k3 .qr i { display: block; }
+  .k3 .ikili { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; }
+  .k3 .ikili div { padding: 14px; text-align: center; border-radius: 99px; font-weight: 600; font-size: 14px; }
+  .k3 .ikili .bir { border: 1px solid rgba(255,255,255,.25); }
+  .k3 .ikili .iki { background: linear-gradient(90deg, #8B9CFF, #FF9F7A); color: #0B1020; }
+</style>
+</head>
+<body>
+
+<h1 class="sayfa">Uçak Bileti — 3 Tasarım Konsepti</h1>
+<p class="alt">Her konseptte: Arama · Koltuk Seçimi (koltuktan görünüm) · Bilet</p>
+
+<!-- ======================= KONSEPT 1 ======================= -->
+<section class="konsept k1">
+  <div class="bilgi">
+    <h2>1. Kalkış Panosu <small>Yaratıcı</small></h2>
+    <p class="fikir">Havalimanındaki sarı-siyah yönlendirme tabelaları ve döner harfli kalkış panosundan ilham alır. Şehir kodları "flap" karolarında, bilet ise bagaj etiketi gibi sarı bir kart — sıradan beyaz bilet uygulamalarından keskin biçimde ayrılır.</p>
+    <div>
+      <h3>Renk paleti</h3>
+      <div class="paleti">
+        <span class="renk"><i style="background:#111111"></i>#111111</span>
+        <span class="renk"><i style="background:#FFD400"></i>#FFD400</span>
+        <span class="renk"><i style="background:#FF4D2E"></i>#FF4D2E</span>
+        <span class="renk"><i style="background:#F5F1E8"></i>#F5F1E8</span>
+        <span class="renk"><i style="background:#2B2B2B"></i>#2B2B2B</span>
+      </div>
+    </div>
+    <div>
+      <h3>Yazı tipi</h3>
+      <p class="font-ornek"><b style="font-family:'Archivo Black'">Archivo Black</b> — başlık, şehir kodu<br><span style="font-family:'JetBrains Mono'">JetBrains Mono</span> — etiket, saat, metin</p>
+    </div>
+  </div>
+
+  <div class="telefonlar">
+    <!-- Arama -->
+    <div class="tel-kutu"><div class="phone"><div class="screen">
+      <div class="durum"><span>09:41</span><span>●●● 5G</span></div>
+      <div class="icerik">
+        <div class="ust">// KALKIŞ PLANLA</div>
+        <div class="dev">Nereye<br>uçuyoruz?</div>
+        <div class="rota">
+          <div class="etiket">NEREDEN · İSTANBUL</div>
+          <div class="satir">
+            <div class="flap"><b>I</b><b>S</b><b>T</b></div>
+            <div class="degistir"><svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 4v16M7 20l-4-4M7 20l4-4M17 20V4M17 4l-4 4M17 4l4 4"/></svg></div>
+          </div>
+          <div class="etiket">NEREYE · ANKARA</div>
+          <div class="flap"><b>E</b><b>S</b><b>B</b></div>
+        </div>
+        <div>
+          <div class="etiket" style="margin-bottom:8px">KALKIŞ TARİHİ · KASIM</div>
+          <div class="tarihler">
+            <div class="tarih">PZ<strong>23</strong></div>
+            <div class="tarih secili">PZT<strong>24</strong></div>
+            <div class="tarih">SAL<strong>25</strong></div>
+            <div class="tarih">ÇAR<strong>26</strong></div>
+          </div>
+        </div>
+        <div class="pano">
+          <div><span>THY · TK2124</span><em>07:15</em></div>
+          <div><span>PEGASUS · PC2662</span><em>09:40</em></div>
+          <div><span>ANADOLUJET · AJ7012</span><em>13:05</em></div>
+        </div>
+        <div class="btn"><span>UÇUŞ ARA</span><span>→</span></div>
+      </div>
+    </div></div><span>Arama</span></div>
+
+    <!-- Koltuk -->
+    <div class="tel-kutu"><div class="phone"><div class="screen">
+      <div class="durum"><span>09:41</span><span>●●● 5G</span></div>
+      <div class="icerik">
+        <div class="ust">// TK2124 · IST → ESB · 24 KAS</div>
+        <div class="dev" style="font-size:24px">Koltuğunu seç</div>
+        <div class="harita" data-harita></div>
+        <div class="lejant"><span><b style="background:#F5F1E8"></b>Boş</span><span><b style="background:#2B2B2B"></b>Dolu</span><span><b style="background:#FFD400"></b>Seçili</span><span><b style="background:#FF4D2E"></b>Acil çıkış</span></div>
+        <div class="gorunum">
+          <div data-gorunum="1"></div>
+          <div class="alt-yazi"><span>KOLTUK 9A'DAN GÖRÜNÜM</span><span>₺1.249</span></div>
+        </div>
+        <div class="etiketler"><span>PENCERE</span><span class="u">ACİL ÇIKIŞ</span><span>KANAT ÜSTÜ</span></div>
+        <div class="btn" style="padding:14px 18px;font-size:16px"><span>SEPETE EKLE</span><span>→</span></div>
+      </div>
+    </div></div><span>Koltuk Seçimi</span></div>
+
+    <!-- Bilet -->
+    <div class="tel-kutu"><div class="phone"><div class="screen">
+      <div class="durum"><span>09:41</span><span>●●● 5G</span></div>
+      <div class="icerik">
+        <div class="ust">// BİLETİN HAZIR</div>
+        <div class="bilet">
+          <div class="ust-bant"><span>TÜRK HAVA YOLLARI</span><span>TK2124</span></div>
+          <div class="govde">
+            <div class="buyuk"><span>IST</span><svg width="34" height="34" viewBox="0 0 24 24" fill="#111"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90 12 12)"/></svg><span>ESB</span></div>
+            <div class="izgara">
+              <div>TARİH<strong>24 KAS</strong></div>
+              <div>KALKIŞ<strong>07:15</strong></div>
+              <div>VARIŞ<strong>08:25</strong></div>
+              <div>YOLCU<strong>A. YILMAZ</strong></div>
+              <div>KOLTUK<strong>9A</strong></div>
+              <div>KAPI<strong>B12</strong></div>
+            </div>
+            <div class="delik"></div>
+            <div style="font-size:10px">PNR KODU</div>
+            <div class="pnr">K7M4QX</div>
+          </div>
+          <div class="barkod"></div>
+        </div>
+        <div class="ikili"><div>YAZDIR</div><div>PDF PAYLAŞ</div></div>
+      </div>
+    </div></div><span>Bilet</span></div>
+  </div>
+</section>
+
+<!-- ======================= KONSEPT 2 ======================= -->
+<section class="konsept k2">
+  <div class="bilgi">
+    <h2>2. Gökyüzü <small>Tanıdık</small></h2>
+    <p class="fikir">Bilinen havayolu ve seyahat uygulamalarının alışılmış düzeni: lacivert başlık alanı, üzerine binen beyaz arama kartı, turuncu ana buton. Kullanıcı ilk bakışta nereye dokunacağını bilir; güven ve netlik ön planda.</p>
+    <div>
+      <h3>Renk paleti</h3>
+      <div class="paleti">
+        <span class="renk"><i style="background:#1E3A8A"></i>#1E3A8A</span>
+        <span class="renk"><i style="background:#3B82F6"></i>#3B82F6</span>
+        <span class="renk"><i style="background:#EA580C"></i>#EA580C</span>
+        <span class="renk"><i style="background:#F1F5F9"></i>#F1F5F9</span>
+        <span class="renk"><i style="background:#0F172A"></i>#0F172A</span>
+        <span class="renk"><i style="background:#64748B"></i>#64748B</span>
+      </div>
+    </div>
+    <div>
+      <h3>Yazı tipi</h3>
+      <p class="font-ornek"><b>Inter</b> — tüm metinler (400 / 600 / 700)<br>PNR için <span style="font-family:'JetBrains Mono'">JetBrains Mono</span></p>
+    </div>
+  </div>
+
+  <div class="telefonlar">
+    <!-- Arama -->
+    <div class="tel-kutu"><div class="phone"><div class="screen">
+      <div class="hero">
+        <div class="durum"><span>09:41</span><span>●●● 5G</span></div>
+        <h4>Merhaba, nereye gidiyorsun?</h4>
+        <p>En uygun uçak biletini bul</p>
+      </div>
+      <div class="icerik">
+        <div class="kart">
+          <div class="segment"><span class="aktif">Tek yön</span><span>Gidiş-dönüş</span></div>
+          <div class="alan">
+            <svg class="ikon" viewBox="0 0 24 24" fill="currentColor"><path d="M2.5 19h19v2h-19zM22 9.5c-.2-.8-1-1.3-1.8-1.1L14.9 9.8 8 3.4l-1.9.5 4.1 7.2-5 1.3-2-1.5-1.5.4 2.6 4.5 16.6-4.4c.8-.3 1.3-1.1 1.1-1.9z"/></svg>
+            <div><small>Nereden</small><strong>İstanbul (IST)</strong></div>
+          </div>
+          <div class="ters"><svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4v16M7 20l-4-4M7 20l4-4M17 20V4M17 4l-4 4M17 4l4 4"/></svg></div>
+          <div class="alan">
+            <svg class="ikon" viewBox="0 0 24 24" fill="currentColor"><path d="M2.5 19h19v2h-19zM9.2 13.7l4.3 1.2 5.3 1.4c.8.2 1.6-.3 1.8-1.1.2-.8-.3-1.6-1.1-1.8l-5.3-1.4L11.5 4.9l-1.9-.5v8.3L4.6 11.4l-.9-2.3-1.5-.4v5.2z"/></svg>
+            <div><small>Nereye</small><strong>Ankara (ESB)</strong></div>
+          </div>
+          <div class="alan">
+            <svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+            <div><small>Gidiş tarihi</small><strong>24 Kasım 2026, Pzt</strong></div>
+          </div>
+        </div>
+        <div class="btn">Uçuş Ara</div>
+        <div class="baslik-sat">Son aramalar</div>
+        <div class="son"><div class="rozet">IST</div><div><strong>İstanbul → Antalya</strong><small>12 Aralık · 1 yolcu</small></div></div>
+        <div class="son"><div class="rozet">ADB</div><div><strong>İzmir → Ankara</strong><small>5 Ocak · 1 yolcu</small></div></div>
+      </div>
+    </div></div><span>Arama</span></div>
+
+    <!-- Koltuk -->
+    <div class="tel-kutu"><div class="phone"><div class="screen">
+      <div class="durum" style="background:#fff"><span>09:41</span><span>●●● 5G</span></div>
+      <div class="ust-bar">
+        <svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        <div><strong>Koltuk Seçimi</strong><small>Pegasus PC2662 · İST → ESB · 09:40</small></div>
+      </div>
+      <div class="icerik" style="padding-top:12px">
+        <div class="harita" data-harita></div>
+        <div class="lejant" style="color:#475569"><span><b style="background:#fff;border:1.5px solid #93C5FD"></b>Boş</span><span><b style="background:#CBD5E1"></b>Dolu</span><span><b style="background:#1E3A8A"></b>Seçili</span><span><b style="border:1.5px solid #EA580C"></b>Acil çıkış</span></div>
+        <div class="gorunum">
+          <div data-gorunum="2"></div>
+          <div class="alt-yazi"><strong>9A koltuğundan görünüm</strong>
+            <div class="chips"><span>Pencere</span><span>Kanat üstü</span><span class="u">Acil çıkış · geniş bacak</span></div>
+          </div>
+        </div>
+        <div class="alt-cta"><div><small>Koltuk 9A</small><strong>₺1.089</strong></div><div class="btn">Sepete Ekle</div></div>
+      </div>
+    </div></div><span>Koltuk Seçimi</span></div>
+
+    <!-- Bilet -->
+    <div class="tel-kutu"><div class="phone"><div class="screen">
+      <div class="durum"><span>09:41</span><span>●●● 5G</span></div>
+      <div class="icerik">
+        <div class="basari">
+          <div class="tik"><svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg></div>
+          <strong>Rezervasyonun tamamlandı</strong>
+          <small>Biletin e-posta adresine de gönderildi</small>
+        </div>
+        <div class="bilet">
+          <div class="firma"><span>AnadoluJet</span><span>AJ7012</span></div>
+          <div class="rota">
+            <div><strong>IST</strong><small>İstanbul · 13:05</small></div>
+            <div class="cizgi"><svg class="ikon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90 12 12)"/></svg></div>
+            <div style="text-align:right"><strong>ESB</strong><small>Ankara · 14:15</small></div>
+          </div>
+          <div class="detay">
+            <div>Tarih<strong>24 Kas 2026</strong></div>
+            <div>Yolcu<strong>Ayşe Yılmaz</strong></div>
+            <div>Koltuk<strong>9A</strong></div>
+          </div>
+          <div class="kesik"></div>
+          <div class="pnr"><div><small>PNR</small><strong>K7M4QX</strong></div><div style="text-align:right"><small>Toplam</small><strong style="font:700 18px Inter;color:#0F172A;letter-spacing:0">₺1.089</strong></div></div>
+        </div>
+        <div class="ikili">
+          <div class="bir"><svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M6 14h12v7H6z"/></svg>Yazdır</div>
+          <div class="iki"><svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5M5 15v5h14v-5"/></svg>PDF Paylaş</div>
+        </div>
+      </div>
+    </div></div><span>Bilet</span></div>
+  </div>
+</section>
+
+<!-- ======================= KONSEPT 3 ======================= -->
+<section class="konsept k3">
+  <div class="bilgi">
+    <h2>3. Gece Uçuşu <small>Serbest</small></h2>
+    <p class="fikir">Gece mavisi zemin, yarı saydam cam kartlar ve lila→şeftali geçişli vurgular; şehir adları zarif bir serif ile yazılır. Bilet satın almayı bir seyahat dergisi sayfası kadar sakin ve şık hissettirmeyi hedefler.</p>
+    <div>
+      <h3>Renk paleti</h3>
+      <div class="paleti">
+        <span class="renk"><i style="background:#0B1020"></i>#0B1020</span>
+        <span class="renk"><i style="background:#2A2F6B"></i>#2A2F6B</span>
+        <span class="renk"><i style="background:#8B9CFF"></i>#8B9CFF</span>
+        <span class="renk"><i style="background:#FF9F7A"></i>#FF9F7A</span>
+        <span class="renk"><i style="background:#E8EAF6"></i>#E8EAF6</span>
+        <span class="renk"><i style="background:#9AA3C7"></i>#9AA3C7</span>
+      </div>
+    </div>
+    <div>
+      <h3>Yazı tipi</h3>
+      <p class="font-ornek"><b style="font-family:Fraunces;font-weight:500">Fraunces</b> — şehir adları, başlıklar<br><span style="font-family:Sora">Sora</span> — arayüz metinleri</p>
+    </div>
+  </div>
+
+  <div class="telefonlar">
+    <!-- Arama -->
+    <div class="tel-kutu"><div class="phone"><div class="screen">
+      <div class="durum"><span>09:41</span><span>●●● 5G</span></div>
+      <div class="icerik">
+        <div class="selam">İyi akşamlar, Ayşe</div>
+        <h4>Bir sonraki<br><em>yolculuğun</em> nereye?</h4>
+        <div class="cam">
+          <div class="sehirler">
+            <div><small>Nereden</small><strong>İstanbul</strong><div class="kod">IST</div></div>
+            <svg class="yay" viewBox="0 0 100 40" fill="none"><path d="M4 34 Q50 -6 96 34" stroke="#8B9CFF" stroke-dasharray="3 4"/><circle cx="50" cy="14" r="4" fill="#FF9F7A"/></svg>
+            <div style="text-align:right"><small>Nereye</small><strong>Ankara</strong><div class="kod">ESB</div></div>
+          </div>
+        </div>
+        <div class="satir2">
+          <div class="cam"><small>Tarih</small><strong>24 Kas, Pzt</strong></div>
+          <div class="cam"><small>Yolcu</small><strong>1 Yetişkin</strong></div>
+        </div>
+        <div><div class="selam" style="margin-bottom:8px">Havayolu</div>
+          <div class="firmalar"><span class="aktif">Tümü</span><span>THY</span><span>Pegasus</span><span>AnadoluJet</span></div>
+        </div>
+        <div class="cam" style="display:flex;justify-content:space-between;align-items:center">
+          <div><div class="selam">En erken uçuş</div><strong class="serif" style="font-size:20px">07:15 · THY</strong></div>
+          <strong style="color:#FF9F7A;font-weight:600">₺1.249</strong>
+        </div>
+        <div class="btn">Uçuşları Göster</div>
+      </div>
+    </div></div><span>Arama</span></div>
+
+    <!-- Koltuk -->
+    <div class="tel-kutu"><div class="phone"><div class="screen">
+      <div class="durum"><span>09:41</span><span>●●● 5G</span></div>
+      <div class="icerik">
+        <div class="ust3"><h4 style="font-size:24px">Koltuğun</h4><small>THY TK2124 · 07:15</small></div>
+        <div class="harita" data-harita></div>
+        <div class="lejant"><span><b style="background:rgba(139,156,255,.35)"></b>Boş</span><span><b style="background:rgba(255,255,255,.08)"></b>Dolu</span><span><b style="background:#FF9F7A"></b>Seçili</span><span><b style="border:1px solid #FF9F7A"></b>Acil çıkış</span></div>
+        <div class="gorunum">
+          <div data-gorunum="3"></div>
+          <div class="alt-yazi"><div><strong>9A</strong> <span style="color:#9AA3C7">· pencere · kanat üstü</span></div><span style="color:#FF9F7A">Ekstra bacak</span></div>
+        </div>
+        <div class="btn">Sepete Ekle · ₺1.249</div>
+      </div>
+    </div></div><span>Koltuk Seçimi</span></div>
+
+    <!-- Bilet -->
+    <div class="tel-kutu"><div class="phone"><div class="screen">
+      <div class="durum"><span>09:41</span><span>●●● 5G</span></div>
+      <div class="icerik">
+        <div class="selam">İyi yolculuklar</div>
+        <h4 style="font-size:26px">Biletin <em>hazır</em></h4>
+        <div class="bilet3">
+          <div class="ust">
+            <div class="firma"><span>Türk Hava Yolları</span><span>TK2124</span></div>
+            <div class="sehirler">
+              <div><small>07:15</small><strong>İstanbul</strong><div class="kod">IST</div></div>
+              <svg class="yay" viewBox="0 0 100 40" fill="none"><path d="M4 34 Q50 -6 96 34" stroke="#8B9CFF" stroke-dasharray="3 4"/><circle cx="50" cy="14" r="4" fill="#FF9F7A"/></svg>
+              <div style="text-align:right"><small>08:25</small><strong>Ankara</strong><div class="kod">ESB</div></div>
+            </div>
+            <div class="detay">
+              <div>Tarih<strong>24 Kas</strong></div>
+              <div>Koltuk<strong>9A</strong></div>
+              <div>Yolcu<strong>A. Yılmaz</strong></div>
+            </div>
+          </div>
+          <div class="alt">
+            <div><small>PNR kodu</small><strong>K7M4QX</strong></div>
+            <div class="qr" data-qr></div>
+          </div>
+        </div>
+        <div class="ikili"><div class="bir">Yazdır</div><div class="iki">PDF Paylaş</div></div>
+      </div>
+    </div></div><span>Bilet</span></div>
+  </div>
+</section>
+
+<script>
+  // Koltuk haritası: 7–12. sıralar, 9A seçili
+  var dolu = ['7B','7E','8C','8D','8F','9E','10B','10C','11A','11F','12D','13B','13E'];
+  document.querySelectorAll('[data-harita]').forEach(function (el) {
+    var h = '<span></span>';
+    'ABC'.split('').forEach(function (c) { h += '<span class="baslik">' + c + '</span>'; });
+    h += '<span></span>';
+    'DEF'.split('').forEach(function (c) { h += '<span class="baslik">' + c + '</span>'; });
+    for (var r = 7; r <= 12; r++) {
+      h += '<span class="sira">' + r + '</span>';
+      'ABCDEF'.split('').forEach(function (c, i) {
+        if (i === 3) h += '<span></span>';
+        var kod = r + c, sinif = 'seat';
+        if (dolu.indexOf(kod) > -1) sinif += ' dolu';
+        if (kod === '9A') sinif += ' secili';
+        if (r === 9 || r === 10) sinif += ' acil';
+        h += '<span class="' + sinif + '" title="' + kod + '"></span>';
+      });
+    }
+    el.innerHTML = h;
+  });
+
+  // Koltuktan görünüm: pencere + gökyüzü + kanat
+  var tema = {
+    1: { duvar: '#2B2B2B', gok1: '#FFD400', gok2: '#FF4D2E', kanat: '#F5F1E8', bulut: '#FFF6C2', cerceve: '#111' },
+    2: { duvar: '#E2E8F0', gok1: '#60A5FA', gok2: '#DBEAFE', kanat: '#CBD5E1', bulut: '#FFFFFF', cerceve: '#94A3B8' },
+    3: { duvar: '#151B33', gok1: '#2A2F6B', gok2: '#FF9F7A', kanat: '#4A5175', bulut: '#8B9CFF', cerceve: '#0B1020' }
+  };
+  document.querySelectorAll('[data-gorunum]').forEach(function (el) {
+    var t = tema[el.dataset.gorunum], id = 'g' + el.dataset.gorunum;
+    el.innerHTML =
+      '<svg viewBox="0 0 300 120" width="100%" style="display:block">' +
+      '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + t.gok1 + '"/><stop offset="1" stop-color="' + t.gok2 + '"/></linearGradient>' +
+      '<clipPath id="c' + id + '"><rect x="105" y="12" width="90" height="96" rx="40"/></clipPath></defs>' +
+      '<rect width="300" height="120" fill="' + t.duvar + '"/>' +
+      '<rect x="99" y="6" width="102" height="108" rx="46" fill="' + t.cerceve + '"/>' +
+      '<g clip-path="url(#c' + id + ')"><rect x="100" y="0" width="100" height="120" fill="url(#' + id + ')"/>' +
+      '<ellipse cx="130" cy="38" rx="18" ry="6" fill="' + t.bulut + '" opacity=".8"/><ellipse cx="172" cy="52" rx="14" ry="5" fill="' + t.bulut + '" opacity=".6"/>' +
+      '<polygon points="100,80 200,64 200,78 100,112" fill="' + t.kanat + '"/><polygon points="100,80 200,64 200,67 100,85" fill="#000" opacity=".15"/></g>' +
+      '<rect x="20" y="34" width="56" height="52" rx="10" fill="' + t.cerceve + '" opacity=".25"/><rect x="224" y="34" width="56" height="52" rx="10" fill="' + t.cerceve + '" opacity=".25"/>' +
+      '</svg>';
+  });
+
+  // Basit QR deseni (gösterim amaçlı)
+  var desen = '1111111100100110111011010001101110111010111000111101101111111';
+  document.querySelectorAll('[data-qr]').forEach(function (el) {
+    var h = '';
+    for (var i = 0; i < 49; i++) h += '<i style="background:' + (desen[i % desen.length] === '1' ? '#0B1020' : 'transparent') + '"></i>';
+    el.innerHTML = h;
+  });
+</script>
+</body>
+</html>

@@ -74,6 +74,32 @@ src/
 8. Bilet: PNR üret, kaydet, yazdır, PDF paylaş ✅
 9. Biletlerim: rezervasyonları listele ✅
 
+## Tasarım Rehberi — "Gece Uçuşu"
+
+Seçilen konsept: `tasarimlar/index.html` → 3. konsept. Yeni ekran/bileşenler buna göre yapılır.
+
+**Fikir:** Gece mavisi zemin, yarı saydam "cam" kartlar, lila→şeftali vurgular; şehir adları zarif serif ile. Sakin, şık, dergi sayfası hissi.
+
+**Renkler**
+
+| Ad | Hex | Kullanım |
+|---|---|---|
+| zemin | `#0B1020` | ekran arka planı |
+| zeminAcik | `#2A2F6B` | üst köşedeki radyal parıltı |
+| lila | `#8B9CFF` | vurgu, boş koltuk, rota çizgisi, kodlar (IST) |
+| seftali | `#FF9F7A` | seçili öğe, fiyat, italik vurgu |
+| metin | `#E8EAF6` | ana metin, açık bilet alt şeridi |
+| metinSoluk | `#9AA3C7` | etiket, ikincil metin |
+| cam | `rgba(255,255,255,0.06)` + kenar `rgba(255,255,255,0.12)` | kartlar |
+
+- Ana buton: lila→şeftali yatay geçiş (`#8B9CFF → #FF9F7A`), koyu yazı (`#0B1020`), tam yuvarlak (hap). Geçiş için `expo-linear-gradient` gerekirse eklenebilir; yoksa düz `#FF9F7A`.
+- İkincil buton: saydam, ince açık kenarlı hap.
+- Koltuk: boş = lila %18 dolgu + lila kenar; dolu = çok soluk beyaz; seçili = şeftali + hafif parıltı; acil çıkış = şeftali kenar.
+
+**Yazı tipleri:** Başlık ve şehir adları **Fraunces** (500, vurgu kelimeler italik şeftali); arayüz metni **Sora** (300/400/600); PNR **JetBrains Mono**. `@expo-google-fonts/...` ile yüklenir.
+
+**Biçim:** Kart köşe yarıçapı 18–26, butonlar hap; boşluk 4/8 ritmi (ekran kenarı 20, kart içi 16, öğeler arası 14). Emoji ikon yok, SVG ikon. Bilet: cam kart üstte (firma, şehirler arası kesikli yay + şeftali nokta, tarih/koltuk/yolcu), altta açık `#E8EAF6` şerit (PNR + QR).
+
 ## Çalışma Kuralları
 
 - Cevaplar kısa olsun. Yapılan değişiklik 2-3 cümleyle özetlensin, uzun açıklama yapılmasın.
