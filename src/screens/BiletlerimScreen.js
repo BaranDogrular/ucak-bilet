@@ -1,15 +1,56 @@
-import { Button, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { useSQLiteContext } from 'expo-sqlite';
+import { rezervasyonlariGetir } from '../db/database';
 
-// Boş ekran (2. adım). İçerik ilgili adımda eklenecek.
-export default function BiletlerimScreen({ navigation }) {
+// Kayıtlı rezervasyonların listesi
+export default function BiletlerimScreen() {
+  const db = useSQLiteContext();
+  const [biletler, setBiletler] = useState([]);
+
+  useEffect(() => {
+    rezervasyonlariGetir(db).then(setBiletler);
+  }, []);
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.baslik}>Biletlerim</Text>
-    </View>
+    <FlatList
+      style={styles.liste}
+      contentContainerStyle={styles.icerik}
+      data={biletler}
+      keyExtractor={(bilet) => String(bilet.id)}
+      renderItem={({ item }) => (
+        <View style={styles.kart}>
+          <View style={styles.satir}>
+            <Text style={styles.pnr}>PNR: {item.pnr}</Text>
+            <Text style={styles.firma}>{item.firma}</Text>
+          </View>
+          <Text style={styles.guzergah}>
+            {item.nereden} → {item.nereye}
+          </Text>
+          <Text>
+            {item.kalkis_tarihi}  {item.kalkis_saati} - {item.varis_saati}
+          </Text>
+          <View style={styles.satir}>
+            <Text>
+              {item.ad} {item.soyad}
+            </Text>
+            <Text style={styles.koltuk}>Koltuk {item.koltuk}</Text>
+          </View>
+        </View>
+      )}
+      ListEmptyComponent={<Text style={styles.bos}>Henüz biletiniz yok.</Text>}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 },
-  baslik: { fontSize: 20, fontWeight: 'bold' },
+  liste: { backgroundColor: '#f2f2f2' },
+  icerik: { padding: 12, gap: 12 },
+  kart: { backgroundColor: '#fff', borderRadius: 8, padding: 12, gap: 6, elevation: 2 },
+  satir: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  pnr: { fontSize: 16, fontWeight: 'bold' },
+  firma: { fontSize: 14, color: '#666' },
+  guzergah: { fontSize: 18 },
+  koltuk: { fontWeight: 'bold', color: '#c0392b' },
+  bos: { textAlign: 'center', marginTop: 40, fontSize: 16, color: '#666' },
 });

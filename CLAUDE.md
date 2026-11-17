@@ -72,7 +72,7 @@ src/
 6. Sepet: Context ile ekle/çıkar, toplam fiyat ✅
 7. Yolcu Bilgileri: Formik + Yup (TC 11 hane, e-posta, telefon) ✅
 8. Bilet: PNR üret, kaydet, yazdır, PDF paylaş ✅
-9. Biletlerim: rezervasyonları listele
+9. Biletlerim: rezervasyonları listele ✅
 
 ## Çalışma Kuralları
 

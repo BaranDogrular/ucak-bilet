@@ -171,3 +171,17 @@ export async function rezervasyonlariKaydet(db, pnr, yolcu, ogeler) {
     }
   });
 }
+
+// Kayıtlı tüm rezervasyonlar, sefer bilgileriyle birlikte (en yeni üstte)
+export function rezervasyonlariGetir(db) {
+  return db.getAllAsync(
+    `SELECT r.*, h.ad AS firma, n.ad AS nereden, v.ad AS nereye,
+            s.kalkis_tarihi, s.kalkis_saati, s.varis_saati, s.fiyat
+     FROM rezervasyonlar r
+     JOIN ucak_seferleri s ON s.id = r.sefer_id
+     JOIN havayolu_firmalari h ON h.id = s.havayolu_id
+     JOIN iller n ON n.id = s.nereden_il_id
+     JOIN iller v ON v.id = s.nereye_il_id
+     ORDER BY r.id DESC`
+  );
+}

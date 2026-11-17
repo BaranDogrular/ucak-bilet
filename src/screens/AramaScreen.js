@@ -69,6 +69,7 @@ export default function AramaScreen({ navigation }) {
       <View style={styles.araButon}>
         <Button title="Uçuş Ara" onPress={ara} />
       </View>
+      <Button title="Biletlerim" onPress={() => navigation.navigate('Biletlerim')} />
     </View>
   );
 }
