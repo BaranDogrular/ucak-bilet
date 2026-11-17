@@ -62,7 +62,30 @@ src/
   utils/                # pnrUret.js, biletHtml.js (expo-print şablonu)
 ```
 
-## Kurallar
+## Plan
+
+1. Veritabanı: tablolar + örnek veriler (test için geçici App.js ekranı) ✅
+2. Navigasyon: App.js içinde Stack + boş ekranlar
+3. Arama: Picker (nereden/nereye) + DateTimePicker (tarih)
+4. Sonuçlar: sefer listesi (firma, saat, fiyat)
+5. Koltuk Seçimi: SVG koltuk haritası + koltuktan görünüm önizlemesi, dolu koltuklar seçilemez
+6. Sepet: Context ile ekle/çıkar, toplam fiyat
+7. Yolcu Bilgileri: Formik + Yup (TC 11 hane, e-posta, telefon)
+8. Bilet: PNR üret, kaydet, yazdır, PDF paylaş
+9. Biletlerim: rezervasyonları listele
+
+## Çalışma Kuralları
+
+- Cevaplar kısa olsun. Yapılan değişiklik 2-3 cümleyle özetlensin, uzun açıklama yapılmasın.
+- Gerekmedikçe tüm proje baştan okunmasın, sadece o adımla ilgili dosyalarla çalışılsın.
+- `npx expo start` veya sürekli çalışan başka bir komut çalıştırılmasın. Kullanıcı uygulamayı ayrı terminalde çalıştırıp telefonda test ediyor.
+- Plandaki adımlar tek tek yapılsın. Her adım bitince durulsun ve kullanıcının testi beklensin. Kullanıcı "tamam" demeden sonraki adıma geçilmesin.
+- Kullanıcı "tamam" deyince o adım kısa bir mesajla commit edilsin.
+- Her commit'ten sonra kullanıcıya şu hatırlatılsın: "/clear yazıp sıradaki adım için 'X. adıma başla' diyebilirsin".
+- Plandaki tamamlanan adımların yanına ✅ konsun; /clear sonrası nerede kalındığı buradan anlaşılsın.
+- Hata düzeltirken sadece ilgili kısım değiştirilsin, çalışan kod baştan yazılmasın.
+
+## Kod Kuralları
 
 - Dosya, değişken ve ekran adları Türkçe (ASCII karakterlerle: `ucak_seferleri`, `SepetContext`).
 - Kullanıcıya görünen metinler Türkçe.
