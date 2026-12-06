@@ -2,6 +2,7 @@ import { Formik } from 'formik';
 import * as Yup from 'yup';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Buton from '../components/Buton';
+import SepetCubugu from '../components/SepetCubugu';
 import { kose, ortak, renkler, yazi } from '../theme';
 
 const dogrulama = Yup.object({
@@ -32,28 +33,31 @@ export default function YolcuBilgileriScreen({ navigation }) {
       onSubmit={(yolcu) => navigation.navigate('Bilet', { yolcu })}
     >
       {({ values, errors, touched, handleChange, handleBlur, handleSubmit }) => (
-        <ScrollView style={ortak.ekran} contentContainerStyle={ortak.icerik} keyboardShouldPersistTaps="handled">
-          {alanlar.map((alan) => (
-            <View key={alan.ad}>
-              <Text style={[ortak.etiket, styles.etiket]}>{alan.etiket}</Text>
-              <TextInput
-                style={styles.girdi}
-                value={values[alan.ad]}
-                onChangeText={handleChange(alan.ad)}
-                onBlur={handleBlur(alan.ad)}
-                keyboardType={alan.klavye || 'default'}
-                maxLength={alan.maxLength}
-                autoCapitalize={alan.ad === 'email' ? 'none' : 'words'}
-                placeholderTextColor={renkler.metinSoluk}
-                selectionColor={renkler.seftali}
-              />
-              {touched[alan.ad] && errors[alan.ad] && <Text style={styles.hata}>{errors[alan.ad]}</Text>}
+        <View style={ortak.ekran}>
+          <ScrollView style={ortak.ekran} contentContainerStyle={ortak.icerik} keyboardShouldPersistTaps="handled">
+            {alanlar.map((alan) => (
+              <View key={alan.ad}>
+                <Text style={[ortak.etiket, styles.etiket]}>{alan.etiket}</Text>
+                <TextInput
+                  style={styles.girdi}
+                  value={values[alan.ad]}
+                  onChangeText={handleChange(alan.ad)}
+                  onBlur={handleBlur(alan.ad)}
+                  keyboardType={alan.klavye || 'default'}
+                  maxLength={alan.maxLength}
+                  autoCapitalize={alan.ad === 'email' ? 'none' : 'words'}
+                  placeholderTextColor={renkler.metinSoluk}
+                  selectionColor={renkler.seftali}
+                />
+                {touched[alan.ad] && errors[alan.ad] && <Text style={styles.hata}>{errors[alan.ad]}</Text>}
+              </View>
+            ))}
+            <View style={{ marginTop: 8 }}>
+              <Buton baslik="Satın Al" onPress={handleSubmit} />
             </View>
-          ))}
-          <View style={{ marginTop: 8 }}>
-            <Buton baslik="Satın Al" onPress={handleSubmit} />
-          </View>
-        </ScrollView>
+          </ScrollView>
+          <SepetCubugu />
+        </View>
       )}
     </Formik>
   );

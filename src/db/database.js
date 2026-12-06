@@ -132,17 +132,28 @@ export function illeriGetir(db) {
   return db.getAllAsync('SELECT id, ad FROM iller ORDER BY id');
 }
 
-// Seçilen güzergâh ve tarihteki seferler (firma adıyla birlikte)
-export function seferleriAra(db, neredenIlId, nereyeIlId, tarih) {
+// Sıralama seçenekleri. ORDER BY'a parametre verilemediği için sadece bu sabit metinler kullanılır.
+export const SIRALAMALAR = {
+  ucuz: 's.fiyat, s.kalkis_saati',
+  erken: 's.kalkis_saati',
+  kisa: `julianday(s.varis_tarihi || ' ' || s.varis_saati) - julianday(s.kalkis_tarihi || ' ' || s.kalkis_saati), s.kalkis_saati`,
+};
+
+// Seçilen güzergâh ve tarihteki seferler (firma adıyla birlikte).
+// firma: 'THY' gibi firma adı ya da tümü için null
+export function seferleriAra(db, neredenIlId, nereyeIlId, tarih, siralama = 'erken', firma = null) {
   return db.getAllAsync(
     `SELECT s.*, h.ad AS firma
      FROM ucak_seferleri s
      JOIN havayolu_firmalari h ON h.id = s.havayolu_id
      WHERE s.nereden_il_id = ? AND s.nereye_il_id = ? AND s.kalkis_tarihi = ?
-     ORDER BY s.kalkis_saati`,
+       AND (? IS NULL OR h.ad = ?)
+     ORDER BY ${SIRALAMALAR[siralama]}`,
     neredenIlId,
     nereyeIlId,
-    tarih
+    tarih,
+    firma,
+    firma
   );
 }
 

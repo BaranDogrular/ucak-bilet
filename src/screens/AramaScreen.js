@@ -3,10 +3,11 @@ import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from '
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Picker } from '@react-native-picker/picker';
 import DateTimePicker from '@react-native-community/datetimepicker';
+import Svg, { Path } from 'react-native-svg';
 import { useSQLiteContext } from 'expo-sqlite';
 import { illeriGetir, tarihMetni } from '../db/database';
 import Buton from '../components/Buton';
-import { ortak, renkler, yazi } from '../theme';
+import { kose, ortak, renkler, yazi } from '../theme';
 
 export default function AramaScreen({ navigation }) {
   const db = useSQLiteContext();
@@ -42,6 +43,12 @@ export default function AramaScreen({ navigation }) {
     });
   }
 
+  // Nereden ve Nereye şehirlerini yer değiştirir
+  function yerDegistir() {
+    setNeredenId(nereyeId);
+    setNereyeId(neredenId);
+  }
+
   function ilSecici(deger, degistir) {
     return (
       <Picker
@@ -70,7 +77,20 @@ export default function AramaScreen({ navigation }) {
         <View style={ortak.camKart}>
           <Text style={ortak.etiket}>Nereden</Text>
           {ilSecici(neredenId, setNeredenId)}
-          <View style={styles.ayrac} />
+          <View style={styles.ayracSatir}>
+            <View style={styles.ayrac} />
+            <Pressable
+              onPress={yerDegistir}
+              hitSlop={8}
+              style={({ pressed }) => [styles.degistir, pressed && { opacity: 0.8 }]}
+            >
+              {/* Dönen (yukarı-aşağı) ok ikonu */}
+              <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={renkler.lila} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                <Path d="M7 4v16M7 4L3 8M7 4l4 4" />
+                <Path d="M17 20V4M17 20l-4-4M17 20l4-4" />
+              </Svg>
+            </Pressable>
+          </View>
           <Text style={ortak.etiket}>Nereye</Text>
           {ilSecici(nereyeId, setNereyeId)}
         </View>
@@ -104,6 +124,17 @@ const styles = StyleSheet.create({
   vurgu: { fontFamily: yazi.baslikItalik, color: renkler.seftali },
   picker: { color: renkler.metin, marginHorizontal: -8 },
   pickerOge: { color: renkler.metin, fontFamily: yazi.baslik, fontSize: 20 },
-  ayrac: { height: 1, backgroundColor: renkler.camKenar, marginVertical: 8 },
+  ayracSatir: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 4 },
+  ayrac: { flex: 1, height: 1, backgroundColor: renkler.camKenar },
+  degistir: {
+    width: 36,
+    height: 36,
+    borderRadius: kose.hap,
+    borderWidth: 1,
+    borderColor: renkler.lila,
+    backgroundColor: renkler.zemin,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   butonlar: { gap: 10, marginTop: 12 },
 });

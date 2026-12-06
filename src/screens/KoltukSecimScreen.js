@@ -5,6 +5,7 @@ import { doluKoltuklariGetir } from '../db/database';
 import KoltukHaritasi from '../components/KoltukHaritasi';
 import KoltukGorunumu from '../components/KoltukGorunumu';
 import Buton from '../components/Buton';
+import SepetCubugu from '../components/SepetCubugu';
 import { useSepet } from '../context/SepetContext';
 import { ortak, renkler } from '../theme';
 
@@ -59,6 +60,7 @@ export default function KoltukSecimScreen({ navigation, route }) {
           }}
         />
       </View>
+      <SepetCubugu />
     </View>
   );
 }

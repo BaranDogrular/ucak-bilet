@@ -1,10 +1,11 @@
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSepet } from '../context/SepetContext';
 import Buton from '../components/Buton';
+import SepetCubugu from '../components/SepetCubugu';
 import { ortak, renkler, yazi } from '../theme';
 
 export default function SepetScreen({ navigation }) {
-  const { sepet, sepettenCikar, toplamFiyat } = useSepet();
+  const { sepet, sepettenCikar } = useSepet();
 
   return (
     <View style={ortak.ekran}>
@@ -36,13 +37,10 @@ export default function SepetScreen({ navigation }) {
       />
 
       <View style={ortak.altPanel}>
-        <View style={ortak.satir}>
-          <Text style={ortak.etiket}>Toplam</Text>
-          <Text style={[ortak.baslik, { color: renkler.seftali }]}>{toplamFiyat} ₺</Text>
-        </View>
         <Buton baslik="Devam Et" disabled={sepet.length === 0} onPress={() => navigation.navigate('YolcuBilgileri')} />
         <Buton baslik="Başka Uçuş Ekle" tur="ikincil" onPress={() => navigation.popToTop()} />
       </View>
+      <SepetCubugu />
     </View>
   );
 }
