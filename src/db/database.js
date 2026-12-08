@@ -50,6 +50,11 @@ export function tarihMetni(tarih) {
 function saatMetni(tarih) {
   return `${ikiHane(tarih.getHours())}:${ikiHane(tarih.getMinutes())}`;
 }
+// Şu an, 'YYYY-MM-DD HH:MM' olarak: kalkışı geçmiş seferleri elemek için
+function simdiMetni() {
+  const simdi = new Date();
+  return `${tarihMetni(simdi)} ${saatMetni(simdi)}`;
+}
 
 // Tüm tabloları siler (yabancı anahtar sırasına göre). AUTOINCREMENT sayaçları da sıfırlanır.
 async function tablolariSil(db) {
@@ -206,13 +211,31 @@ export function seferleriAra(db, neredenIlId, nereyeIlId, tarih, siralama = 'erk
      FROM ucak_seferleri s
      JOIN havayolu_firmalari h ON h.id = s.havayolu_id
      WHERE s.nereden_il_id = ? AND s.nereye_il_id = ? AND s.kalkis_tarihi = ?
+       AND s.kalkis_tarihi || ' ' || s.kalkis_saati > ?
        AND (? IS NULL OR h.ad = ?)
      ORDER BY ${SIRALAMALAR[siralama]}`,
     neredenIlId,
     nereyeIlId,
     tarih,
+    simdiMetni(),
     firma,
     firma
+  );
+}
+
+// Güzergâhta iki tarih arasındaki her gün için en düşük fiyat, ör. [{ kalkis_tarihi: '2026-12-10', en_dusuk: 1250 }]
+export function gunlukEnDusukFiyatlar(db, neredenIlId, nereyeIlId, baslangic, bitis) {
+  return db.getAllAsync(
+    `SELECT kalkis_tarihi, MIN(fiyat) AS en_dusuk
+     FROM ucak_seferleri
+     WHERE nereden_il_id = ? AND nereye_il_id = ? AND kalkis_tarihi BETWEEN ? AND ?
+       AND kalkis_tarihi || ' ' || kalkis_saati > ?
+     GROUP BY kalkis_tarihi`,
+    neredenIlId,
+    nereyeIlId,
+    baslangic,
+    bitis,
+    simdiMetni()
   );
 }
 
