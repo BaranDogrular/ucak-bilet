@@ -31,6 +31,7 @@ Arama → Sonuçlar → Koltuk Seçimi (koltuktan görünüm önizlemesi) → Se
 | `havayolu_firmalari` | id, ad — THY, PEGASUS, ANADOLUJET |
 | `ucak_seferleri` | id, havayolu_id, nereden_il_id, nereye_il_id, kalkis_havalimani, varis_havalimani, kalkis_tarihi, kalkis_saati, varis_tarihi, varis_saati, fiyat |
 | `rezervasyonlar` | id, pnr, sefer_id, koltuk, ad, soyad, tc, telefon, email |
+| `son_aramalar` | id, nereden_il_id, nereye_il_id, tarih — en yeni 3 arama tutulur |
 
 - Tarihler `YYYY-MM-DD`, saatler `HH:MM` metni olarak tutulur.
 - **Sürüm:** `database.js` içindeki `VERITABANI_SURUMU` (`PRAGMA user_version`). Tablo yapısı veya örnek veri her değiştiğinde **bir artırılmalı**; uygulama açılınca eski sürümlü veritabanı silinip yeniden kurulur. Elle sıfırlama: Biletlerim ekranının altındaki "Veritabanını sıfırla".

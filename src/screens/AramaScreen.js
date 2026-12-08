@@ -5,7 +5,7 @@ import { Picker } from '@react-native-picker/picker';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import Svg, { Path } from 'react-native-svg';
 import { useSQLiteContext } from 'expo-sqlite';
-import { illeriGetir, tarihMetni } from '../db/database';
+import { aramayiKaydet, illeriGetir, sonAramalariGetir, tarihMetni } from '../db/database';
 import Buton from '../components/Buton';
 import { kose, ortak, renkler, yazi } from '../theme';
 
@@ -16,6 +16,7 @@ export default function AramaScreen({ navigation }) {
   const [nereyeId, setNereyeId] = useState(null);
   const [tarih, setTarih] = useState(new Date());
   const [tarihGoster, setTarihGoster] = useState(false);
+  const [sonAramalar, setSonAramalar] = useState([]);
 
   // İlleri veritabanından yükle; varsayılan olarak ilk iki ili seç
   useEffect(() => {
@@ -24,6 +25,7 @@ export default function AramaScreen({ navigation }) {
       setNeredenId(sonuc[0]?.id);
       setNereyeId(sonuc[1]?.id);
     });
+    sonAramalariGetir(db).then(setSonAramalar);
   }, []);
 
   function tarihDegisti(olay, secilen) {
@@ -36,11 +38,14 @@ export default function AramaScreen({ navigation }) {
       Alert.alert('Uyarı', 'Kalkış ve varış şehri aynı olamaz.');
       return;
     }
-    navigation.navigate('Sonuclar', {
-      neredenId,
-      nereyeId,
-      tarih: tarihMetni(tarih),
-    });
+    aramayiYap(neredenId, nereyeId, tarihMetni(tarih));
+  }
+
+  // Aramayı son aramalara kaydedip sonuçlara geçer (son aramaya dokununca da bu çalışır)
+  async function aramayiYap(nereden, nereye, tarihYazi) {
+    await aramayiKaydet(db, nereden, nereye, tarihYazi);
+    setSonAramalar(await sonAramalariGetir(db));
+    navigation.navigate('Sonuclar', { neredenId: nereden, nereyeId: nereye, tarih: tarihYazi });
   }
 
   // Nereden ve Nereye şehirlerini yer değiştirir
@@ -115,6 +120,26 @@ export default function AramaScreen({ navigation }) {
           <Buton baslik="Uçuşları Göster" onPress={ara} />
           <Buton baslik="Biletlerim" tur="ikincil" onPress={() => navigation.navigate('Biletlerim')} />
         </View>
+
+        {sonAramalar.length > 0 && (
+          <View style={styles.sonAramalar}>
+            <Text style={ortak.baslik}>Son aramalar</Text>
+            {sonAramalar.map((arama) => (
+              <Pressable
+                key={arama.id}
+                onPress={() => aramayiYap(arama.nereden_il_id, arama.nereye_il_id, arama.tarih)}
+                style={({ pressed }) => [ortak.camKart, ortak.satir, pressed && { opacity: 0.8 }]}
+              >
+                <Text style={ortak.kalin}>
+                  {arama.nereden} <Text style={{ color: renkler.lila }}>→</Text> {arama.nereye}
+                </Text>
+                <Text style={ortak.etiket}>
+                  {new Date(arama.tarih + 'T00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -137,4 +162,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   butonlar: { gap: 10, marginTop: 12 },
+  sonAramalar: { gap: 10, marginTop: 16 },
 });

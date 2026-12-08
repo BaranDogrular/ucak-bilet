@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
-import { rezervasyonlariGetir, veritabaniniSifirla } from '../db/database';
+import { rezervasyonlariGetir, rezervasyonuSil, veritabaniniSifirla } from '../db/database';
 import { useSepet } from '../context/SepetContext';
-import { ortak, renkler, yazi } from '../theme';
+import { kose, ortak, renkler, yazi } from '../theme';
 
 // Kayıtlı rezervasyonların listesi
 export default function BiletlerimScreen() {
@@ -14,6 +14,20 @@ export default function BiletlerimScreen() {
   useEffect(() => {
     rezervasyonlariGetir(db).then(setBiletler);
   }, []);
+
+  function iptalSor(bilet) {
+    Alert.alert('Bileti iptal et', `${bilet.nereden} → ${bilet.nereye}, koltuk ${bilet.koltuk} iptal edilsin mi?`, [
+      { text: 'Vazgeç', style: 'cancel' },
+      {
+        text: 'İptal et',
+        style: 'destructive',
+        onPress: async () => {
+          await rezervasyonuSil(db, bilet.id);
+          setBiletler((onceki) => onceki.filter((b) => b.id !== bilet.id));
+        },
+      },
+    ]);
+  }
 
   function sifirlaSor() {
     Alert.alert('Veritabanını sıfırla', 'Tüm biletlerin silinecek, emin misin?', [
@@ -54,6 +68,12 @@ export default function BiletlerimScreen() {
             </Text>
             <Text style={styles.koltuk}>Koltuk {item.koltuk}</Text>
           </View>
+          <Pressable
+            onPress={() => iptalSor(item)}
+            style={({ pressed }) => [styles.iptal, pressed && { opacity: 0.8 }]}
+          >
+            <Text style={styles.iptalYazi}>İptal et</Text>
+          </Pressable>
         </View>
       )}
       ListEmptyComponent={<Text style={ortak.bos}>Henüz biletiniz yok.</Text>}
@@ -72,6 +92,16 @@ const styles = StyleSheet.create({
   firma: { ...ortak.etiket },
   guzergah: { fontFamily: yazi.baslik, fontSize: 20, color: renkler.metin },
   koltuk: { ...ortak.fiyat, fontSize: 14 },
+  iptal: {
+    alignSelf: 'flex-end',
+    marginTop: 4,
+    paddingVertical: 6,
+    paddingHorizontal: 14,
+    borderRadius: kose.hap,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.25)',
+  },
+  iptalYazi: { fontFamily: yazi.kalin, fontSize: 12, color: renkler.metin },
   sifirla: { alignSelf: 'center', marginTop: 24, padding: 8 },
   sifirlaYazi: { fontFamily: yazi.normal, fontSize: 12, color: renkler.metinSoluk, textDecorationLine: 'underline' },
 });

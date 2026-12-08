@@ -27,7 +27,7 @@ const FIRMA_UCUS_SURESI_DK = { THY: 65, PEGASUS: 72, ANADOLUJET: 68 };
 
 // Veritabanı sürümü (PRAGMA user_version). Tablo yapısı veya örnek veri değişince BİR ARTIR:
 // telefondaki sürüm eskiyse tablolar silinip örnek verilerle yeniden oluşturulur.
-const VERITABANI_SURUMU = 1;
+const VERITABANI_SURUMU = 2;
 
 const SEFER_GUN_SAYISI = 30; // bugünden itibaren kaç günlük sefer üretilecek
 
@@ -54,6 +54,7 @@ function saatMetni(tarih) {
 // Tüm tabloları siler (yabancı anahtar sırasına göre). AUTOINCREMENT sayaçları da sıfırlanır.
 async function tablolariSil(db) {
   await db.execAsync(`
+    DROP TABLE IF EXISTS son_aramalar;
     DROP TABLE IF EXISTS rezervasyonlar;
     DROP TABLE IF EXISTS ucak_seferleri;
     DROP TABLE IF EXISTS havayolu_firmalari;
@@ -113,6 +114,13 @@ export async function veritabaniHazirla(db) {
       telefon TEXT NOT NULL,
       email TEXT NOT NULL,
       UNIQUE (sefer_id, koltuk)
+    );
+
+    CREATE TABLE IF NOT EXISTS son_aramalar (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      nereden_il_id INTEGER NOT NULL REFERENCES iller(id),
+      nereye_il_id INTEGER NOT NULL REFERENCES iller(id),
+      tarih TEXT NOT NULL
     );
   `);
 
@@ -250,5 +258,42 @@ export function rezervasyonlariGetir(db) {
      JOIN iller n ON n.id = s.nereden_il_id
      JOIN iller v ON v.id = s.nereye_il_id
      ORDER BY r.id DESC`
+  );
+}
+
+// Bileti iptal eder: rezervasyon silinince koltuk o seferde tekrar boşa çıkar
+export function rezervasyonuSil(db, id) {
+  return db.runAsync('DELETE FROM rezervasyonlar WHERE id = ?', id);
+}
+
+// Aramayı kaydeder; aynı arama varsa öne alınır, en yeni 3 arama tutulur
+export async function aramayiKaydet(db, neredenIlId, nereyeIlId, tarih) {
+  await db.withTransactionAsync(async () => {
+    await db.runAsync(
+      'DELETE FROM son_aramalar WHERE nereden_il_id = ? AND nereye_il_id = ? AND tarih = ?',
+      neredenIlId,
+      nereyeIlId,
+      tarih
+    );
+    await db.runAsync(
+      'INSERT INTO son_aramalar (nereden_il_id, nereye_il_id, tarih) VALUES (?, ?, ?)',
+      neredenIlId,
+      nereyeIlId,
+      tarih
+    );
+    await db.runAsync(
+      'DELETE FROM son_aramalar WHERE id NOT IN (SELECT id FROM son_aramalar ORDER BY id DESC LIMIT 3)'
+    );
+  });
+}
+
+// Son 3 arama, il adlarıyla birlikte (en yeni üstte)
+export function sonAramalariGetir(db) {
+  return db.getAllAsync(
+    `SELECT a.*, n.ad AS nereden, v.ad AS nereye
+     FROM son_aramalar a
+     JOIN iller n ON n.id = a.nereden_il_id
+     JOIN iller v ON v.id = a.nereye_il_id
+     ORDER BY a.id DESC`
   );
 }
