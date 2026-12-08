@@ -33,6 +33,7 @@ Arama → Sonuçlar → Koltuk Seçimi (koltuktan görünüm önizlemesi) → Se
 | `rezervasyonlar` | id, pnr, sefer_id, koltuk, ad, soyad, tc, telefon, email |
 
 - Tarihler `YYYY-MM-DD`, saatler `HH:MM` metni olarak tutulur.
+- **Sürüm:** `database.js` içindeki `VERITABANI_SURUMU` (`PRAGMA user_version`). Tablo yapısı veya örnek veri her değiştiğinde **bir artırılmalı**; uygulama açılınca eski sürümlü veritabanı silinip yeniden kurulur. Elle sıfırlama: Biletlerim ekranının altındaki "Veritabanını sıfırla".
 - Dolu koltuklar **sefere göre** hesaplanır: `rezervasyonlar` içinde aynı `sefer_id` ile kayıtlı koltuklar. `(sefer_id, koltuk)` benzersizdir.
 
 ## Sepet ve Yolcu Kuralları

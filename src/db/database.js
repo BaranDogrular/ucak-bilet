@@ -1,5 +1,6 @@
 // Veritabanı: tablolar, örnek veriler ve sorgu fonksiyonları.
 // App.js içindeki <SQLiteProvider onInit={veritabaniHazirla}> uygulama açılırken bunu çalıştırır.
+import { sahteDoluKoltuklar, TOPLAM_KOLTUK } from '../utils/sahteDoluluk';
 
 const ILLER = ['İSTANBUL', 'ANKARA', 'İZMİR', 'ANTALYA'];
 const FIRMALAR = ['THY', 'PEGASUS', 'ANADOLUJET'];
@@ -14,12 +15,30 @@ function havalimaniBul(il, firma) {
   return 'Antalya Havalimanı (AYT)';
 }
 
-// Firma başına kalkış saati (dakika cinsinden) ve fiyat farkı
-const FIRMA_KALKIS = { THY: 8 * 60, PEGASUS: 13 * 60 + 30, ANADOLUJET: 19 * 60 };
+// Firmaların günlük kalkış saatleri (THY 4, Pegasus 3, AnadoluJet 2 sefer).
+// Güzergâha göre en fazla 30 dk kaydırılır, hepsi 06:00–23:30 arasında kalır.
+const FIRMA_SAATLERI = {
+  THY: ['06:15', '10:30', '15:45', '19:30'],
+  PEGASUS: ['06:00', '13:10', '23:00'],
+  ANADOLUJET: ['08:20', '18:40'],
+};
 const FIRMA_FIYAT_FARKI = { THY: 400, PEGASUS: 0, ANADOLUJET: 150 };
+const FIRMA_UCUS_SURESI_DK = { THY: 65, PEGASUS: 72, ANADOLUJET: 68 };
+
+// Veritabanı sürümü (PRAGMA user_version). Tablo yapısı veya örnek veri değişince BİR ARTIR:
+// telefondaki sürüm eskiyse tablolar silinip örnek verilerle yeniden oluşturulur.
+const VERITABANI_SURUMU = 1;
 
 const SEFER_GUN_SAYISI = 30; // bugünden itibaren kaç günlük sefer üretilecek
-const UCUS_SURESI_DK = 70;
+
+// Kalkış saatine göre fiyat farkı: sabah erken ve gece geç ucuz, akşam pahalı
+function saatFiyatFarki(saat) {
+  if (saat < 8) return -300;
+  if (saat < 12) return 0;
+  if (saat < 17) return 150;
+  if (saat < 22) return 500;
+  return -250;
+}
 
 // Tarihi YYYY-MM-DD, saati HH:MM metnine çevirir (telefonun yerel saatine göre)
 function ikiHane(sayi) {
@@ -32,7 +51,30 @@ function saatMetni(tarih) {
   return `${ikiHane(tarih.getHours())}:${ikiHane(tarih.getMinutes())}`;
 }
 
+// Tüm tabloları siler (yabancı anahtar sırasına göre). AUTOINCREMENT sayaçları da sıfırlanır.
+async function tablolariSil(db) {
+  await db.execAsync(`
+    DROP TABLE IF EXISTS rezervasyonlar;
+    DROP TABLE IF EXISTS ucak_seferleri;
+    DROP TABLE IF EXISTS havayolu_firmalari;
+    DROP TABLE IF EXISTS iller;
+  `);
+}
+
+// Biletlerim ekranındaki "Veritabanını sıfırla": her şeyi silip örnek verileri yeniden yükler
+export async function veritabaniniSifirla(db) {
+  await tablolariSil(db);
+  await veritabaniHazirla(db);
+}
+
 export async function veritabaniHazirla(db) {
+  // Telefondaki veritabanı koddakinden eskiyse baştan kur
+  const { user_version } = await db.getFirstAsync('PRAGMA user_version');
+  if (user_version < VERITABANI_SURUMU) {
+    await tablolariSil(db);
+    await db.execAsync(`PRAGMA user_version = ${VERITABANI_SURUMU}`); // PRAGMA'ya parametre verilemez; sabit sayı
+  }
+
   await db.execAsync(`
     PRAGMA foreign_keys = ON;
 
@@ -97,30 +139,38 @@ export async function veritabaniHazirla(db) {
           for (let f = 0; f < FIRMALAR.length; f++) {
             const firma = FIRMALAR[f];
 
-            // Her güzergâh için kalkış saatini biraz kaydır, hepsi aynı olmasın
-            const kalkis = new Date(bugun);
-            kalkis.setDate(bugun.getDate() + gun);
-            kalkis.setMinutes(FIRMA_KALKIS[firma] + (n * 4 + v) * 10);
-            const varis = new Date(kalkis.getTime() + UCUS_SURESI_DK * 60 * 1000);
+            for (const saatYazi of FIRMA_SAATLERI[firma]) {
+              const [saat, dakika] = saatYazi.split(':').map(Number);
 
-            const fiyat = 1200 + FIRMA_FIYAT_FARKI[firma] + ((gun * 37 + n * 50 + v * 20) % 300);
+              // Her güzergâh için kalkış saatini biraz kaydır, hepsi aynı olmasın
+              const kalkis = new Date(bugun);
+              kalkis.setDate(bugun.getDate() + gun);
+              kalkis.setMinutes(saat * 60 + dakika + ((n * 4 + v) % 4) * 10);
+              const varis = new Date(kalkis.getTime() + FIRMA_UCUS_SURESI_DK[firma] * 60 * 1000);
 
-            await db.runAsync(
-              `INSERT INTO ucak_seferleri
-                (havayolu_id, nereden_il_id, nereye_il_id, kalkis_havalimani, varis_havalimani,
-                 kalkis_tarihi, kalkis_saati, varis_tarihi, varis_saati, fiyat)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-              f + 1,
-              n + 1,
-              v + 1,
-              havalimaniBul(ILLER[n], firma),
-              havalimaniBul(ILLER[v], firma),
-              tarihMetni(kalkis),
-              saatMetni(kalkis),
-              tarihMetni(varis),
-              saatMetni(varis),
-              fiyat
-            );
+              const fiyat =
+                1200 +
+                FIRMA_FIYAT_FARKI[firma] +
+                saatFiyatFarki(kalkis.getHours()) +
+                ((gun * 37 + n * 50 + v * 20 + saat * 13) % 300);
+
+              await db.runAsync(
+                `INSERT INTO ucak_seferleri
+                  (havayolu_id, nereden_il_id, nereye_il_id, kalkis_havalimani, varis_havalimani,
+                   kalkis_tarihi, kalkis_saati, varis_tarihi, varis_saati, fiyat)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                f + 1,
+                n + 1,
+                v + 1,
+                havalimaniBul(ILLER[n], firma),
+                havalimaniBul(ILLER[v], firma),
+                tarihMetni(kalkis),
+                saatMetni(kalkis),
+                tarihMetni(varis),
+                saatMetni(varis),
+                fiyat
+              );
+            }
           }
         }
       }
@@ -143,7 +193,8 @@ export const SIRALAMALAR = {
 // firma: 'THY' gibi firma adı ya da tümü için null
 export function seferleriAra(db, neredenIlId, nereyeIlId, tarih, siralama = 'erken', firma = null) {
   return db.getAllAsync(
-    `SELECT s.*, h.ad AS firma
+    `SELECT s.*, h.ad AS firma,
+            (SELECT COUNT(*) FROM rezervasyonlar r WHERE r.sefer_id = s.id) AS satilan
      FROM ucak_seferleri s
      JOIN havayolu_firmalari h ON h.id = s.havayolu_id
      WHERE s.nereden_il_id = ? AND s.nereye_il_id = ? AND s.kalkis_tarihi = ?
@@ -157,10 +208,15 @@ export function seferleriAra(db, neredenIlId, nereyeIlId, tarih, siralama = 'erk
   );
 }
 
-// Seferde daha önce satılmış (dolu) koltuk kodları, ör. ['3A', '12C']
-export async function doluKoltuklariGetir(db, seferId) {
-  const satirlar = await db.getAllAsync('SELECT koltuk FROM rezervasyonlar WHERE sefer_id = ?', seferId);
-  return satirlar.map((satir) => satir.koltuk);
+// Seferdeki dolu koltuk kodları, ör. ['3A', '12C']: başka yolcular (sahte) + kendi rezervasyonlarımız
+export async function doluKoltuklariGetir(db, sefer) {
+  const satirlar = await db.getAllAsync('SELECT koltuk FROM rezervasyonlar WHERE sefer_id = ?', sefer.id);
+  return [...new Set([...sahteDoluKoltuklar(sefer), ...satirlar.map((satir) => satir.koltuk)])];
+}
+
+// Sonuçlar ekranı için kalan boş koltuk sayısı (seferleriAra'daki "satilan" ile)
+export function kalanKoltuk(sefer) {
+  return Math.max(0, TOPLAM_KOLTUK - sahteDoluKoltuklar(sefer).length - sefer.satilan);
 }
 
 // Sepetteki her sefer için ayrı rezervasyon satırı yazar (aynı yolcu, aynı PNR)

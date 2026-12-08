@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
+import { kalanKoltuk } from '../db/database';
 import { ortak, renkler, yazi } from '../theme';
 
 // İki şehir arasındaki kesikli yay ve ortasındaki şeftali nokta
@@ -12,10 +13,20 @@ export function RotaYayi() {
   );
 }
 
-// Sonuçlar listesindeki tek bir sefer: firma, saatler, havalimanları ve fiyat
+// Sonuçlar listesindeki tek bir sefer: firma, saatler, havalimanları, fiyat ve kalan koltuk.
+// Tamamen dolu sefer seçilemez.
 export default function SeferKarti({ sefer, onPress }) {
+  const kalan = kalanKoltuk(sefer);
+  let kalanYazi = `${kalan} koltuk kaldı`;
+  if (kalan === 0) kalanYazi = 'Dolu';
+  else if (kalan < 10) kalanYazi = `Son ${kalan} koltuk!`;
+
   return (
-    <Pressable style={({ pressed }) => [ortak.camKart, styles.kart, pressed && { opacity: 0.7 }]} onPress={onPress}>
+    <Pressable
+      style={({ pressed }) => [ortak.camKart, styles.kart, pressed && { opacity: 0.7 }, kalan === 0 && { opacity: 0.4 }]}
+      onPress={onPress}
+      disabled={kalan === 0}
+    >
       <View style={ortak.satir}>
         <Text style={ortak.etiket}>{sefer.firma}</Text>
         <Text style={ortak.fiyat}>{sefer.fiyat} ₺</Text>
@@ -29,6 +40,7 @@ export default function SeferKarti({ sefer, onPress }) {
         <Text style={ortak.kod}>{sefer.kalkis_havalimani}</Text>
         <Text style={ortak.kod}>{sefer.varis_havalimani}</Text>
       </View>
+      <Text style={[styles.kalan, kalan < 10 && styles.kalanAz]}>{kalanYazi}</Text>
     </Pressable>
   );
 }
@@ -36,4 +48,6 @@ export default function SeferKarti({ sefer, onPress }) {
 const styles = StyleSheet.create({
   kart: { gap: 6 },
   saat: { fontFamily: yazi.baslik, fontSize: 24, color: renkler.metin },
+  kalan: { fontFamily: yazi.normal, fontSize: 12, color: renkler.metinSoluk },
+  kalanAz: { fontFamily: yazi.kalin, color: renkler.seftali },
 });

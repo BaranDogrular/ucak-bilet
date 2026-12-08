@@ -27,7 +27,7 @@ export default function KoltukSecimScreen({ navigation, route }) {
   const { sepeteEkle } = useSepet();
 
   useEffect(() => {
-    doluKoltuklariGetir(db, sefer.id).then(setDoluKoltuklar);
+    doluKoltuklariGetir(db, sefer).then(setDoluKoltuklar);
   }, []);
 
   return (

@@ -1,17 +1,34 @@
 import { useEffect, useState } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
-import { rezervasyonlariGetir } from '../db/database';
+import { rezervasyonlariGetir, veritabaniniSifirla } from '../db/database';
+import { useSepet } from '../context/SepetContext';
 import { ortak, renkler, yazi } from '../theme';
 
 // Kayıtlı rezervasyonların listesi
 export default function BiletlerimScreen() {
   const db = useSQLiteContext();
   const [biletler, setBiletler] = useState([]);
+  const { sepetiBosalt } = useSepet();
 
   useEffect(() => {
     rezervasyonlariGetir(db).then(setBiletler);
   }, []);
+
+  function sifirlaSor() {
+    Alert.alert('Veritabanını sıfırla', 'Tüm biletlerin silinecek, emin misin?', [
+      { text: 'Vazgeç', style: 'cancel' },
+      {
+        text: 'Sıfırla',
+        style: 'destructive',
+        onPress: async () => {
+          await veritabaniniSifirla(db);
+          sepetiBosalt(); // sepetteki seferler eski veriye ait
+          setBiletler([]);
+        },
+      },
+    ]);
+  }
 
   return (
     <FlatList
@@ -40,6 +57,11 @@ export default function BiletlerimScreen() {
         </View>
       )}
       ListEmptyComponent={<Text style={ortak.bos}>Henüz biletiniz yok.</Text>}
+      ListFooterComponent={
+        <Pressable onPress={sifirlaSor} style={({ pressed }) => [styles.sifirla, pressed && { opacity: 0.6 }]}>
+          <Text style={styles.sifirlaYazi}>Veritabanını sıfırla</Text>
+        </Pressable>
+      }
     />
   );
 }
@@ -50,4 +72,6 @@ const styles = StyleSheet.create({
   firma: { ...ortak.etiket },
   guzergah: { fontFamily: yazi.baslik, fontSize: 20, color: renkler.metin },
   koltuk: { ...ortak.fiyat, fontSize: 14 },
+  sifirla: { alignSelf: 'center', marginTop: 24, padding: 8 },
+  sifirlaYazi: { fontFamily: yazi.normal, fontSize: 12, color: renkler.metinSoluk, textDecorationLine: 'underline' },
 });
