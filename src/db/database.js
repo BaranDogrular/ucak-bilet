@@ -27,7 +27,7 @@ const FIRMA_UCUS_SURESI_DK = { THY: 65, PEGASUS: 72, ANADOLUJET: 68 };
 
 // Veritabanı sürümü (PRAGMA user_version). Tablo yapısı veya örnek veri değişince BİR ARTIR:
 // telefondaki sürüm eskiyse tablolar silinip örnek verilerle yeniden oluşturulur.
-const VERITABANI_SURUMU = 2;
+const VERITABANI_SURUMU = 3;
 
 const SEFER_GUN_SAYISI = 30; // bugünden itibaren kaç günlük sefer üretilecek
 
@@ -118,6 +118,8 @@ export async function veritabaniHazirla(db) {
       tc TEXT NOT NULL,
       telefon TEXT NOT NULL,
       email TEXT NOT NULL,
+      bagaj TEXT NOT NULL,
+      yemek TEXT NOT NULL,
       UNIQUE (sefer_id, koltuk)
     );
 
@@ -253,10 +255,10 @@ export function kalanKoltuk(sefer) {
 // Sepetteki her sefer için ayrı rezervasyon satırı yazar (aynı yolcu, aynı PNR)
 export async function rezervasyonlariKaydet(db, pnr, yolcu, ogeler) {
   await db.withTransactionAsync(async () => {
-    for (const { sefer, koltuk } of ogeler) {
+    for (const { sefer, koltuk, bagaj, yemek } of ogeler) {
       await db.runAsync(
-        `INSERT INTO rezervasyonlar (pnr, sefer_id, koltuk, ad, soyad, tc, telefon, email)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO rezervasyonlar (pnr, sefer_id, koltuk, ad, soyad, tc, telefon, email, bagaj, yemek)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         pnr,
         sefer.id,
         koltuk,
@@ -264,7 +266,9 @@ export async function rezervasyonlariKaydet(db, pnr, yolcu, ogeler) {
         yolcu.soyad.trim(),
         yolcu.tc,
         yolcu.telefon,
-        yolcu.email.trim()
+        yolcu.email.trim(),
+        bagaj.ad,
+        yemek.ad
       );
     }
   });

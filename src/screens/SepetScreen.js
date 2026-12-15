@@ -2,6 +2,7 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSepet } from '../context/SepetContext';
 import Buton from '../components/Buton';
 import SepetCubugu from '../components/SepetCubugu';
+import { ekHizmetMetni, ogeFiyati } from '../utils/ekHizmetler';
 import { ortak, renkler, yazi } from '../theme';
 
 export default function SepetScreen({ navigation }) {
@@ -24,9 +25,12 @@ export default function SepetScreen({ navigation }) {
               <Text style={ortak.metin}>
                 {item.sefer.kalkis_tarihi} · {item.sefer.kalkis_saati} → {item.sefer.varis_saati}
               </Text>
+              {ekHizmetMetni(item.bagaj.ad, item.yemek.ad) !== '' && (
+                <Text style={ortak.etiket}>{ekHizmetMetni(item.bagaj.ad, item.yemek.ad)}</Text>
+              )}
               <View style={ortak.satir}>
                 <Text style={ortak.metin}>Koltuk {item.koltuk}</Text>
-                <Text style={ortak.fiyat}>{item.sefer.fiyat} ₺</Text>
+                <Text style={ortak.fiyat}>{ogeFiyati(item)} ₺</Text>
               </View>
             </View>
             <Pressable hitSlop={8} onPress={() => sepettenCikar(item.sefer.id)}>

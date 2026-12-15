@@ -8,6 +8,7 @@ import { rezervasyonlariKaydet } from '../db/database';
 import pnrUret from '../utils/pnrUret';
 import biletHtml from '../utils/biletHtml';
 import Buton from '../components/Buton';
+import { ogeFiyati } from '../utils/ekHizmetler';
 import { RotaYayi } from '../components/SeferKarti';
 import { kose, ortak, renkler, yazi } from '../theme';
 
@@ -67,7 +68,9 @@ export default function BiletScreen({ navigation, route }) {
         Biletin <Text style={styles.vurgu}>hazır</Text>
       </Text>
 
-      {ogeler.map(({ sefer, koltuk }) => (
+      {ogeler.map((oge) => {
+        const { sefer, koltuk, bagaj, yemek } = oge;
+        return (
         <View key={sefer.id} style={styles.bilet}>
           <View style={styles.biletUst}>
             <View style={ortak.satir}>
@@ -96,7 +99,17 @@ export default function BiletScreen({ navigation, route }) {
               </View>
               <View>
                 <Text style={ortak.etiket}>Fiyat</Text>
-                <Text style={ortak.fiyat}>{sefer.fiyat} ₺</Text>
+                <Text style={ortak.fiyat}>{ogeFiyati(oge)} ₺</Text>
+              </View>
+            </View>
+            <View style={ortak.satir}>
+              <View>
+                <Text style={ortak.etiket}>Ek bagaj</Text>
+                <Text style={ortak.metin}>{bagaj.ad}</Text>
+              </View>
+              <View style={{ alignItems: 'flex-end' }}>
+                <Text style={ortak.etiket}>Yemek</Text>
+                <Text style={ortak.metin}>{yemek.ad}</Text>
               </View>
             </View>
           </View>
@@ -105,7 +118,8 @@ export default function BiletScreen({ navigation, route }) {
             <Text style={styles.pnr}>{pnr}</Text>
           </View>
         </View>
-      ))}
+        );
+      })}
 
       <View style={styles.ikili}>
         <View style={{ flex: 1 }}>

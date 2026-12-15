@@ -6,7 +6,6 @@ import KoltukHaritasi from '../components/KoltukHaritasi';
 import KoltukGorunumu from '../components/KoltukGorunumu';
 import Buton from '../components/Buton';
 import SepetCubugu from '../components/SepetCubugu';
-import { useSepet } from '../context/SepetContext';
 import { ortak, renkler } from '../theme';
 
 // Lejanttaki küçük renk kutusu
@@ -24,7 +23,6 @@ export default function KoltukSecimScreen({ navigation, route }) {
   const { sefer } = route.params;
   const [doluKoltuklar, setDoluKoltuklar] = useState([]);
   const [seciliKoltuk, setSeciliKoltuk] = useState(null);
-  const { sepeteEkle } = useSepet();
 
   useEffect(() => {
     doluKoltuklariGetir(db, sefer).then(setDoluKoltuklar);
@@ -52,12 +50,9 @@ export default function KoltukSecimScreen({ navigation, route }) {
           <Text style={[ortak.etiket, { textAlign: 'center' }]}>Haritadan bir koltuk seçin.</Text>
         )}
         <Buton
-          baslik={seciliKoltuk ? `Sepete Ekle · ${sefer.fiyat} ₺` : 'Sepete Ekle'}
+          baslik={seciliKoltuk ? `Devam Et · Koltuk ${seciliKoltuk}` : 'Devam Et'}
           disabled={!seciliKoltuk}
-          onPress={() => {
-            sepeteEkle(sefer, seciliKoltuk);
-            navigation.navigate('Sepet');
-          }}
+          onPress={() => navigation.navigate('EkHizmetler', { sefer, koltuk: seciliKoltuk })}
         />
       </View>
       <SepetCubugu />

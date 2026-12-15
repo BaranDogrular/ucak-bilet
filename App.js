@@ -13,6 +13,7 @@ import { renkler, yazi } from './src/theme';
 import AramaScreen from './src/screens/AramaScreen';
 import SonuclarScreen from './src/screens/SonuclarScreen';
 import KoltukSecimScreen from './src/screens/KoltukSecimScreen';
+import EkHizmetlerScreen from './src/screens/EkHizmetlerScreen';
 import SepetScreen from './src/screens/SepetScreen';
 import YolcuBilgileriScreen from './src/screens/YolcuBilgileriScreen';
 import BiletScreen from './src/screens/BiletScreen';
@@ -53,6 +54,7 @@ export default function App() {
             <Stack.Screen name="Arama" component={AramaScreen} options={{ headerShown: false }} />
             <Stack.Screen name="Sonuclar" component={SonuclarScreen} options={{ title: 'Uçuşlar' }} />
             <Stack.Screen name="KoltukSecim" component={KoltukSecimScreen} options={{ title: 'Koltuğun' }} />
+            <Stack.Screen name="EkHizmetler" component={EkHizmetlerScreen} options={{ title: 'Ek Hizmetler' }} />
             <Stack.Screen name="Sepet" component={SepetScreen} options={{ title: 'Sepet' }} />
             <Stack.Screen name="YolcuBilgileri" component={YolcuBilgileriScreen} options={{ title: 'Yolcu Bilgileri' }} />
             <Stack.Screen name="Bilet" component={BiletScreen} options={{ title: 'Bilet' }} />

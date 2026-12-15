@@ -1,19 +1,25 @@
+import { ogeFiyati } from './ekHizmetler';
+
 // expo-print ile yazdırılan / PDF'e çevrilen bilet şablonu.
-// ogeler: [{ sefer, koltuk }], yolcu: { ad, soyad, tc, telefon, email }
+// ogeler: [{ sefer, koltuk, bagaj, yemek }], yolcu: { ad, soyad, tc, telefon, email }
 export default function biletHtml(pnr, yolcu, ogeler) {
   const seferler = ogeler
     .map(
-      ({ sefer, koltuk }) => `
+      (oge) => {
+      const { sefer, koltuk, bagaj, yemek } = oge;
+      return `
       <div class="sefer">
         <h3>${sefer.firma} — ${sefer.kalkis_tarihi}</h3>
         <p><b>Kalkış:</b> ${sefer.kalkis_havalimani} ${sefer.kalkis_saati}</p>
         <p><b>Varış:</b> ${sefer.varis_havalimani} ${sefer.varis_tarihi} ${sefer.varis_saati}</p>
-        <p><b>Koltuk:</b> ${koltuk} &nbsp; <b>Fiyat:</b> ${sefer.fiyat} TL</p>
-      </div>`
-    )
+        <p><b>Koltuk:</b> ${koltuk} &nbsp; <b>Bilet:</b> ${sefer.fiyat} TL</p>
+        <p><b>Ek bagaj:</b> ${bagaj.ad}${bagaj.fiyat ? ` (${bagaj.fiyat} TL)` : ''} &nbsp; <b>Yemek:</b> ${yemek.ad}${yemek.fiyat ? ` (${yemek.fiyat} TL)` : ''}</p>
+        <p><b>Fiyat:</b> ${ogeFiyati(oge)} TL</p>
+      </div>`;
+    })
     .join('');
 
-  const toplam = ogeler.reduce((t, oge) => t + oge.sefer.fiyat, 0);
+  const toplam = ogeler.reduce((t, oge) => t + ogeFiyati(oge), 0);
 
   return `
     <html>

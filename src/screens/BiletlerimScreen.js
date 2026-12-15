@@ -3,6 +3,7 @@ import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native
 import { useSQLiteContext } from 'expo-sqlite';
 import { rezervasyonlariGetir, rezervasyonuSil, veritabaniniSifirla } from '../db/database';
 import { useSepet } from '../context/SepetContext';
+import { ekHizmetMetni } from '../utils/ekHizmetler';
 import { kose, ortak, renkler, yazi } from '../theme';
 
 // Kayıtlı rezervasyonların listesi
@@ -68,6 +69,9 @@ export default function BiletlerimScreen() {
             </Text>
             <Text style={styles.koltuk}>Koltuk {item.koltuk}</Text>
           </View>
+          {ekHizmetMetni(item.bagaj, item.yemek) !== '' && (
+            <Text style={ortak.etiket}>{ekHizmetMetni(item.bagaj, item.yemek)}</Text>
+          )}
           <Pressable
             onPress={() => iptalSor(item)}
             style={({ pressed }) => [styles.iptal, pressed && { opacity: 0.8 }]}
